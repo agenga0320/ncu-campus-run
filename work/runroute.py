@@ -84,11 +84,14 @@ iS=min(range(len(tr)),key=lambda i:hypot(tr[i][0]+164.5,tr[i][1]-39));tr=tr[iS:]
 iK=min(range(len(tr)),key=lambda i:hypot(tr[i][0]+243,tr[i][1]+50))
 PPF=list(pp)
 outer=list(LineString(pp).simplify(.8).coords)
-route=[[round(x,1),round(y,1)] for x,y in tr[:iK+1]+outer+tr[iK:]]
+# 整場只走一次（不是封閉圈）：起點出操場 → 校園外圈兩次（第一圈跑完不用進操場）→ 回操場到終點
+route=[[round(x,1),round(y,1)] for x,y in tr[:iK+1]+outer+outer+tr[iK:]]
+LAP2=round(LineString(tr[:iK+1]+outer).length,1)  # 第二圈開始的距離
 Lr=LineString(route+[route[0]]);print('route pts',len(route),'len',round(Lr.length))
 for n_,q in [('gate(ring bottom)',(417,-52)),('pool',(-247,205))]:print(n_,round(Lr.distance(Point(q)),1))
 h=open('work/walk.html',encoding='utf-8-sig').read()
 h=re.sub(r"const ROUTE=\[\[.*?\]\],RP",lambda m:"const ROUTE="+json.dumps(route,separators=(',',':'))+",RP",h,count=1,flags=re.S)
+h=re.sub(r"const LAP2=[\d.]+;",f"const LAP2={LAP2};",h) if 'const LAP2=' in h else h.replace("const SHORTCUTS=",f"const LAP2={LAP2};\nconst SHORTCUTS=",1)
 open('work/walk.html','w',encoding='utf8').write(h)
 # 抄捷徑 NPC 的路線（仍經過圓環南端與游泳池兩個集章點；捷徑段直線穿過草地，不穿建築與水面）：
 #  B 過了游泳池後，從北邊路西端（西北斜路起點）直線切到操場西南角的路，跳過斜路與西側路
@@ -96,7 +99,8 @@ open('work/walk.html','w',encoding='utf8').write(h)
 pp=[tuple(q) for q in PPF]
 near=lambda q:min(range(len(pp)),key=lambda i:hypot(pp[i][0]-q[0],pp[i][1]-q[1]))
 mk=lambda head,o,tail:[[round(x,1),round(y,1)] for x,y in head+list(LineString(o).simplify(.8).coords)+tail]
-SC=[mk(tr[:iK+1],pp[:near((-284,205))+1]+[pp[-1]],tr[iK:]),mk(tr[:1],pp[near((-148,-66)):],tr[iK:])]
+ob=pp[:near((-284,205))+1]+[pp[-1]]
+SC=[mk(tr[:iK+1],ob+ob,tr[iK:]),mk(tr[:1],pp[near((-148,-66)):]+pp,tr[iK:])]
 for r_ in SC:
  Ls=LineString(r_+[r_[0]]);print('shortcut len',round(Ls.length),'gate',round(Ls.distance(Point(417,-52)),1),'pool',round(Ls.distance(Point(-247,205)),1))
 h=open('work/walk.html',encoding='utf-8-sig').read();js="const SHORTCUTS="+json.dumps(SC,separators=(',',':'))+";"
