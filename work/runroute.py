@@ -4,8 +4,7 @@ import json,heapq,sys
 from math import hypot
 from shapely.geometry import LineString,Point
 from shapely.ops import unary_union
-from collections import Counter
-R=json.load(open('work/geometry.json',encoding='utf8'))['roads'];print(Counter(r['kind'] for r in R))
+R=json.load(open('work/geometry.json',encoding='utf8'))['roads']
 P=[r['points'] for r in R if r['kind'] not in('footway','path','steps','pedestrian','track','service')]
 key=lambda p:(round(p[0],2),round(p[1],2))
 G={};segs=[]
@@ -35,7 +34,7 @@ for s in G:
   for v in G[u]:
    if v not in c:c.add(v);st.append(v)
  seen|=c;comps.append(c)
-main=max(comps,key=len);print('components',len(comps),'main',len(main))
+main=max(comps,key=len)
 segs=[(a,b) for a,b in segs if a in main]
 import numpy as np
 MN=list(main);MA=np.array(MN)
@@ -56,29 +55,26 @@ def sp(a,b):
 OUT=[(-239,-47),(-208,-53),(-89,-55),(-90,-133),(351,-133),(344,198),(-278,205),(-409,115),(-402,-62),(-246,-64)]
 L=LineString(OUT);samples=[L.interpolate(t) for t in range(0,int(L.length)+1,15)]+[Point(OUT[-1])]
 snaps=[snap((p.x,p.y)) for p in samples]
-print('snap dists >10',[(round(samples[i].x),round(samples[i].y),round(s[1])) for i,s in enumerate(snaps) if s[1]>10])
-path=[snaps[0][0]];bad=[]
+path=[snaps[0][0]]
 for (a,_),(b,_) in zip(snaps,snaps[1:]):
- seg,ln=sp(a,b);r=ln/max(5,hypot(a[0]-b[0],a[1]-b[1]))
- if r>1.6:bad.append((a,b,round(ln)))
- path+=seg[1:]
-print('detours',bad)
+ path+=sp(a,b)[0][1:]
 pp=[];at={}
 for q in path:
  if q in at:del pp[at[q]+1:];at={k:i for i,k in enumerate(pp)}
  else:at[q]=len(pp);pp.append(q)
-# 正門外圓環：從東側車道 y≈28 往東進圓環，逆時針繞一圈（先往南），在 y≈67 出來回東側車道往北
+# 正門外圓環：從正門路南側車道（y≈28）往東進圓環，逆時針繞一圈（先往南），從正門路北側車道（y≈35）回東側車道往北（使用者修正）
 import re,xml.etree.ElementTree as ET
 from shapely.geometry import Polygon,LinearRing
 t=ET.parse('work/osm_map.xml').getroot();ND={n.get('id'):((float(n.get('lon'))-121.192)*100940,(float(n.get('lat'))-24.968)*110574) for n in t.iter('node')}
 ring=[ND[r.get('ref')] for w_ in t.iter('way') if w_.get('id')=='23241807' for r in w_.iter('nd')][:-1]
 assert LinearRing(ring).is_ccw
 k=min(range(len(ring)),key=lambda i:hypot(ring[i][0]-386,ring[i][1]-25));ring=ring[k:]+ring[:k]   # 從進口往南、逆時針
-k2=min(range(len(ring)),key=lambda i:hypot(ring[i][0]-387,ring[i][1]-67))
+k2=min(range(len(ring)),key=lambda i:hypot(ring[i][0]-386,ring[i][1]-35))
 loop=[(386,28)]+ring[:k2+1]
 ia=next(i for i in range(1,len(pp)) if pp[i][0]>330 and pp[i-1][1]<28<=pp[i][1])
-ib=next(i for i in range(ia,len(pp)) if pp[i][1]>=67)
-pp=pp[:ia]+[(pp[ia][0],28)]+loop+[(348,67)]+pp[ib:]
+ib=next(i for i in range(ia,len(pp)) if pp[i][1]>=35)
+pp0=list(pp)  # 不繞圓環的版本（給抄捷徑 NPC）
+pp=pp[:ia]+[(pp[ia][0],28)]+loop+[(348,35)]+pp[ib:]
 # 操場段：跑道面（5483a4）內緣外推 5.5 m 當中線，起點在東側直道，逆時針（東側往北）
 w=json.load(open('work/walk114.json',encoding='utf8'))
 g=next(g for g in w['groups'] if g['n'].startswith('01 '))
@@ -94,12 +90,23 @@ for n_,q in [('gate(ring bottom)',(417,-52)),('pool',(-247,205))]:print(n_,round
 h=open('work/walk.html',encoding='utf-8-sig').read()
 h=re.sub(r"const ROUTE=\[\[.*?\]\],RP",lambda m:"const ROUTE="+json.dumps(route,separators=(',',':'))+",RP",h,count=1,flags=re.S)
 open('work/walk.html','w',encoding='utf8').write(h)
+# 抄捷徑 NPC 的路線：B 不繞正門外圓環；C 在南邊路 x≈121 直接走校內南北向車道到北邊路（跳過整個東段）
+ic=next(i for i in range(1,len(pp0)) if pp0[i][1]<-120 and pp0[i-1][0]<121<=pp0[i][0])
+idn=next(i for i in range(ic,len(pp0)) if pp0[i][1]>190 and pp0[i-1][0]>121>=pp0[i][0])
+cut,_=sp(snap((pp0[ic][0],pp0[ic][1]))[0],snap((pp0[idn][0],pp0[idn][1]))[0])
+mk=lambda o:[[round(x,1),round(y,1)] for x,y in tr[:iK+1]+list(LineString(o).simplify(.8).coords)+tr[iK:]]
+SC=[mk(pp0),mk(pp0[:ic]+cut+pp0[idn:])]
+print('shortcut lens',[round(LineString(r+[r[0]]).length) for r in SC])
+h=open('work/walk.html',encoding='utf-8-sig').read();js="const SHORTCUTS="+json.dumps(SC,separators=(',',':'))+";"
+h=re.sub(r"const SHORTCUTS=\[.*?\]\]\];",lambda m:js,h,count=1,flags=re.S) if 'const SHORTCUTS=' in h else h.replace(",RP=[];",",RP=[];\n"+js,1)
+open('work/walk.html','w',encoding='utf8').write(h)
 pp=route
 # 檢查用黑白全圖：白色道路、黃色路線與方向、紅點為起終點與集章點
 import matplotlib;matplotlib.use('Agg');import matplotlib.pyplot as plt
 plt.rcParams['font.sans-serif']=['Microsoft JhengHei']
 fig,ax=plt.subplots(figsize=(22,11),facecolor='black');ax.set_facecolor('black')
 for q in w['paths']:x,y=zip(*q);ax.plot(x,y,'-',color='white',lw=3,solid_capstyle='round')
+for r_,c_ in zip(SC,['#ff8fab','#66d9e8']):x,y=zip(*(r_+[r_[0]]));ax.plot(x,y,'--',color=c_,lw=2)  # 抄捷徑 NPC
 x,y=zip(*(route+[route[0]]));ax.plot(x,y,'-',color='#ffd400',lw=2.5)
 dd=0
 for (a,b),(c,e) in zip(route,route[1:]+[route[0]]):
