@@ -9,7 +9,7 @@
 <header><b>中大漫遊</b>　<small>NCU WALK</small><select id="place" aria-label="前往館舍"></select></header>
 <aside><canvas id="map" width="456" height="310"></canvas><div><small>點地圖移動</small><small>北 ↑</small></div></aside>
 <div id="aim"></div><div id="info">W A S D 或方向鍵移動　Shift 快走　空白鍵奔跑<br>拖曳轉頭　點「自由視角」後按 Esc 退出<br>戶外示意模型・入口及立面為推估</div>
-<nav><button id="look">自由視角</button><button id="sky">鳥瞰</button><button id="home">回起點</button><button id="help">操作</button><button id="back">首頁</button></nav>
+<nav><button id="look">自由視角</button><button id="sky">鳥瞰</button><button id="home">回起點</button><button id="grove">隱藏樹木</button><button id="help">操作</button><button id="back">首頁</button></nav>
 <div id="pad"><span></span><button data-k="KeyW">▲</button><span></span><button data-k="KeyA">◀</button><button data-k="KeyS">▼</button><button data-k="KeyD">▶</button></div>
 <footer>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors · ODbL</a>　地形：AWS Terrain Tiles　樓層依校園導覽圖目測・外觀示意</footer>
 <script>__THREE__</script><script>
@@ -17,32 +17,40 @@ const D=__DATA__,T=THREE,$=id=>document.getElementById(id),S=new T.Scene(),C=new
 el.id='world';document.body.prepend(el);R.setPixelRatio(Math.min(devicePixelRatio,1.5));R.outputEncoding=T.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 S.background=new T.Color(0xc9e4f1);S.fog=new T.FogExp2(0xd9e8ec,.0026);
 let sun=new T.DirectionalLight(0xfff1d9,0.88);S.add(sun,sun.target,new T.HemisphereLight(0xfffaff,0xb7b99f,.82));sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-78,right:78,bottom:-78,top:78,near:1,far:380});sun.shadow.normalBias=.045;sun.shadow.bias=-.00025;
-const cube=new T.BoxGeometry(),orb=new T.IcosahedronGeometry(1,1),mat=new T.MeshLambertMaterial({side:T.DoubleSide}),mix=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),dummy=new T.Object3D(),color=c=>new T.Color('#'+c).convertSRGBToLinear();
+const cube=new T.BoxGeometry(),orb=new T.IcosahedronGeometry(1,1),mat=new T.MeshLambertMaterial({side:T.DoubleSide}),mix=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),dummy=new T.Object3D(),palette={},color=c=>palette[c]??(palette[c]=new T.Color('#'+c).convertSRGBToLinear());
+const groves=[];let treesOn=true;
+$('grove').onclick=()=>{treesOn=!treesOn;for(const [mesh,idx] of groves){for(let [i,matrix] of idx)mesh.setMatrixAt(i,treesOn?matrix:new T.Matrix4().makeScale(0,0,0));mesh.instanceMatrix.needsUpdate=true}$('grove').textContent=treesOn?'隱藏樹木':'顯示樹木'};
 for(const g of D.groups){
+ if(g.binary){
+ const decode=(s,Type)=>{let b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Type(a.buffer)};
+ const [v,f,c,p]=g.binary,xyz=decode(v,Float32Array),idx=decode(f,xyz.length<196608?Uint16Array:Uint32Array),cols=decode(c,Uint8Array),pal=p.map(color);
+ const positions=new Float32Array(idx.length*3),colors=new Float32Array(idx.length*3);
+ for(let i=0;i<idx.length;i++){let j=idx[i]*3,t=i*3,m=pal[cols[Math.floor(i/3)]];positions[t]=xyz[j];positions[t+1]=xyz[j+1];positions[t+2]=xyz[j+2];colors[t]=m.r;colors[t+1]=m.g;colors[t+2]=m.b}
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(positions,3));geo.setAttribute('color',new T.BufferAttribute(colors,3));geo.computeVertexNormals();const obj=new T.Mesh(geo,mix);obj.name=g.n;obj.castShadow=obj.receiveShadow=true;S.add(obj);g.binary=null;continue}
  const pos=[],rgb=[];
  for(let [c,...p] of g.f){let col=color(c);for(let k=1;k<p.length-1;k++)for(let [x,y,z] of [p[0],p[k],p[k+1]]){pos.push(x,z,-y);rgb.push(col.r,col.g,col.b)}}
  if(pos.length){let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.computeVertexNormals();let o=new T.Mesh(geo,mix);o.castShadow=!!g.id;o.receiveShadow=true;S.add(o)}
- for(let [arr,shape] of [[g.b,cube],[g.s,orb]])if(arr.length){let m=new T.InstancedMesh(shape,mat,arr.length);arr.forEach(([c,x,y,z,w,l,h,a=0],i)=>{dummy.position.set(x,z,-y);dummy.scale.set(w,h,l);dummy.rotation.set(0,a,0);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);m.setColorAt(i,color(c))});m.receiveShadow=true;m.castShadow=true;m.frustumCulled=false;S.add(m)}
+ for(let [arr,shape] of [[g.b,cube],[g.s,orb]])if(arr.length){let m=new T.InstancedMesh(shape,mat,arr.length);arr.forEach(([c,x,y,z,w,l,h,a=0],i)=>{dummy.position.set(x,z,-y);dummy.scale.set(w,h,l);dummy.rotation.set(0,a,0);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);m.setColorAt(i,color(c))});if(g.n.startsWith('03 ')){let list=[];arr.forEach(([c,x,y,z,w,l,h],i)=>{if(shape===orb||h>1.8){let v=new T.Matrix4();m.getMatrixAt(i,v);list.push([i,v])}});groves.push([m,list])}m.receiveShadow=true;m.castShadow=true;m.frustumCulled=false;S.add(m)}
 }
 const buildings=D.groups.filter(g=>g.id);
 const Gd=D.dem;function ground(x,y){let fx=(x-Gd.x0)/Gd.step,fy=(y-Gd.y0)/Gd.step,i=Math.min(Math.max(Math.floor(fx),0),Gd.nx-2),j=Math.min(Math.max(Math.floor(fy),0),Gd.ny-2);fx-=i;fy-=j;const h=(a,b)=>Gd.h[(j+b)*Gd.nx+i+a];return fx+fy<=1?h(0,0)+(h(1,0)-h(0,0))*fx+(h(0,1)-h(0,0))*fy:h(1,1)+(h(0,1)-h(1,1))*(1-fx)+(h(1,0)-h(1,1))*(1-fy)}
 for(let [i,[n,x,y,a,w,tx,ty,q,r,z=0,hide]] of D.signs.entries()){
- if(!hide)$('place').add(new Option(n,i));if(n.startsWith('建築 '))continue;
+ if(!hide)$('place').add(new Option(n,i));if(D.originalNames.includes(n)||n.startsWith('建築 '))continue;
  let cv=document.createElement('canvas');cv.width=1024;cv.height=100;let ctx=cv.getContext('2d');ctx.fillStyle='#20463f';ctx.fillRect(0,0,1024,100);ctx.fillStyle='#fffbe8';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 68px Microsoft JhengHei, sans-serif';ctx.fillText(n,512,52,970);
  let t=new T.CanvasTexture(cv);t.encoding=T.sRGBEncoding;let sign=new T.Mesh(new T.PlaneGeometry(w+.45,.54),new T.MeshBasicMaterial({map:t}));sign.position.set(x,3.53+z,-y);sign.rotation.y=a;S.add(sign)
 }
 const cells=new Map(),idx=(x,y)=>Math.floor(x/8)+Math.floor(y/8)*10000;
 function add(x,y,o){let k=idx(x,y);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(o)}
 function edge([x,y],[u,v],r){let dx=u-x,dy=v-y,l=dx*dx+dy*dy||1;for(let i=Math.floor((Math.min(x,u)-r)/8);i<=Math.floor((Math.max(x,u)+r)/8);i++)for(let j=Math.floor((Math.min(y,v)-r)/8);j<=Math.floor((Math.max(y,v)+r)/8);j++)add(i*8,j*8,[x,y,dx,dy,l,r])}
-let rings=[...D.boundary,...D.water.flat(1),...buildings.flatMap(g=>[g.p,...g.holes])];for(let p of rings)for(let i=1;i<p.length;i++)edge(p[i-1],p[i],.43);
+let rings=[...D.boundary,...D.water.flat(1),...D.collision.flatMap(g=>[g.p,...g.holes])];for(let p of rings)for(let i=1;i<p.length;i++)edge(p[i-1],p[i],.43);
 for(let [x,y,r] of D.posts)edge([x,y],[x,y],r+.32);
 for(let g of buildings)for(let [c,x,y,z,w,l,h,a] of g.b)if(h===3.35){edge([x,y],[x,y],.51)}
 function clear(x,y){for(let [a,b,u,v,l,r] of cells.get(idx(x,y))||[]){let t=Math.max(0,Math.min(1,((x-a)*u+(y-b)*v)/l));if((x-a-u*t)**2+(y-b-v*t)**2<r*r)return false}return true}
 function inside(x,y,p){let f=false;for(let i=1;i<p.length;i++){let [a,b]=p[i-1],[u,v]=p[i];if((b>y)!=(v>y)&&x<(u-a)*(y-b)/(v-b)+a)f=!f}return f}
-function legal(x,y){return clear(x,y)&&D.boundary.some(p=>inside(x,y,p))&&!D.water.some(([e,...h])=>inside(x,y,e)&&!h.some(p=>inside(x,y,p)))&&!buildings.some(g=>inside(x,y,g.p)&&!g.holes.some(p=>inside(x,y,p)))}
+function legal(x,y){return clear(x,y)&&D.boundary.some(p=>inside(x,y,p))&&!D.water.some(([e,...h])=>inside(x,y,e)&&!h.some(p=>inside(x,y,p)))&&!D.collision.some(g=>inside(x,y,g.p)&&!g.holes.some(p=>inside(x,y,p)))}
 let X,Y,yaw,pitch,over=false,keys={},drag=null,steps=0;
 function overview(v){over=v;$('sky').textContent=v?'返回步行':'鳥瞰';$('aim').hidden=v;S.fog.density=v?.00012:.0026;R.shadowMap.enabled=!v;if(v&&document.pointerLockElement)document.exitPointerLock()}
-function go(i){let [n,x,y,a,w,tx,ty,q,r]=D.signs[i];X=q;Y=r;yaw=Math.atan2(tx-X,ty-Y);pitch=.12;overview(false);$('place').value=i;keys={};$('place').blur()}
+let autoHide=false;function go(i){let [n,x,y,a,w,tx,ty,q,r]=D.signs[i];if(autoHide&&!treesOn) $("grove").click();autoHide=(n.startsWith("綜教館")||n==="女十四舍")&&treesOn;if(autoHide)$("grove").click();X=q;Y=r;if(!legal(X,Y)){search:for(let d=.5;d<45;d+=.5)for(let k=0;k<36;k++){let a=q+d*Math.cos(k*.17453),b=r+d*Math.sin(k*.17453);if(legal(a,b)){X=a;Y=b;break search}}}yaw=Math.atan2(tx-X,ty-Y);pitch=D.refined[n]??.12;overview(false);$('place').value=i;keys={};$('place').blur()}
 $('place').add(new Option('選擇要前往的館舍',''),0);const HOME=Math.max(0,D.signs.findIndex(s=>s[0]==='依仁堂'));go(HOME);$('home').onclick=()=>go(HOME);$('place').onchange=e=>{if(e.target.value!=='')go(+e.target.value)};$('sky').onclick=()=>overview(!over);
 $('help').onclick=()=>{$('info').style.display=getComputedStyle($('info')).display==='none'?'block':'none'};
 $('look').onclick=()=>{overview(false);if(el.requestPointerLock)el.requestPointerLock();else alert('請在畫面上拖曳轉頭')};
@@ -56,7 +64,7 @@ onkeydown=e=>{if(e.target.tagName==='SELECT')return;if(e.code.startsWith('Arrow'
 document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys[b.dataset.k]=true};b.onlostpointercapture=()=>keys[b.dataset.k]=false});
 const map=$('map'),ctx=map.getContext('2d'),base=document.createElement('canvas');base.width=456;base.height=310;const m=base.getContext('2d'),mx=x=>228+(x-160)*.25,my=y=>155-(y-44)*.25;
 function draw(p,c,stroke=false){m.beginPath();p.forEach(([x,y])=>m.lineTo(mx(x),my(y)));m.fillStyle=m.strokeStyle=c;if(stroke){m.lineWidth=2;m.stroke()}else m.fill()}
-m.fillStyle='#e5ede7';m.fillRect(0,0,456,310);D.boundary.forEach(p=>draw(p,'#b3ca9c'));D.paths.forEach(p=>draw(p,'#fcfcf1',true));D.water.forEach(([e,...h])=>{draw(e,'#529ea6');h.forEach(p=>draw(p,'#b3ca9c'))});buildings.forEach(g=>draw(g.p,'#71877c'));
+m.fillStyle='#e5ede7';m.fillRect(0,0,456,310);D.boundary.forEach(p=>draw(p,'#b3ca9c'));D.paths.forEach(p=>draw(p,'#fcfcf1',true));D.water.forEach(([e,...h])=>{draw(e,'#529ea6');h.forEach(p=>draw(p,'#b3ca9c'))});D.collision.forEach(g=>draw(g.p,'#71877c'));
 map.onclick=e=>{let b=map.getBoundingClientRect(),x=((e.clientX-b.left)*456/b.width-228)/.25+160,y=(155-(e.clientY-b.top)*310/b.height)/.25+44;
 for(let r=0;r<45;r+=2)for(let k=0;k<24;k++){let a=x+r*Math.cos(k*.262),b=y+r*Math.sin(k*.262);if(legal(a,b)){X=a;Y=b;$('place').value='';pitch=.03;overview(false);return}}};
 function resize(){C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)}onresize=resize;resize();
