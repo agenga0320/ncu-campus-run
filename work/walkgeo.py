@@ -399,6 +399,8 @@ for text,side,step in [('國立中央大學',1,1.25),('中大在臺建校紀念�
     e=i
     while e<NC and px[e,j]>=100:e+=1
     yy=oy+side*((i+e)/2-NC/2)*CS;box('3c3a36',ox+side*.765,yy,ztop-(j+.5)*CS,.03,(e-i)*CS,CS);i=e
+group('14 女一至四舍圍牆')
+import dormwall;_b,_p=dormwall.build(H);G['b']+=_b;posts+=_p
 group('12 後門東側圍牆')
 # Street View (2023-01) + user: walking out of the back gate, a ~1.5 m grey stone wall runs along the left (east) side, on the campus edge with a pedestrian opening and bollards.
 gq=Point(-91,-263);me=min(roads,key=lambda l:l.distance(gq))
