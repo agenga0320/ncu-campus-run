@@ -73,7 +73,6 @@ k2=min(range(len(ring)),key=lambda i:hypot(ring[i][0]-386,ring[i][1]-35))
 loop=[(386,28)]+ring[:k2+1]
 ia=next(i for i in range(1,len(pp)) if pp[i][0]>330 and pp[i-1][1]<28<=pp[i][1])
 ib=next(i for i in range(ia,len(pp)) if pp[i][1]>=35)
-pp0=list(pp)  # 不繞圓環的版本（給抄捷徑 NPC）
 pp=pp[:ia]+[(pp[ia][0],28)]+loop+[(348,35)]+pp[ib:]
 # 操場段：跑道面（5483a4）內緣外推 5.5 m 當中線，起點在東側直道，逆時針（東側往北）
 w=json.load(open('work/walk114.json',encoding='utf8'))
@@ -83,6 +82,7 @@ tr=list(Polygon(U.interiors[0]).buffer(5.5,resolution=8).exterior.coords)[:-1]
 if not LinearRing(tr).is_ccw:tr=tr[::-1]
 iS=min(range(len(tr)),key=lambda i:hypot(tr[i][0]+164.5,tr[i][1]-39));tr=tr[iS:]+tr[:iS]
 iK=min(range(len(tr)),key=lambda i:hypot(tr[i][0]+243,tr[i][1]+50))
+PPF=list(pp)
 outer=list(LineString(pp).simplify(.8).coords)
 route=[[round(x,1),round(y,1)] for x,y in tr[:iK+1]+outer+tr[iK:]]
 Lr=LineString(route+[route[0]]);print('route pts',len(route),'len',round(Lr.length))
@@ -90,13 +90,15 @@ for n_,q in [('gate(ring bottom)',(417,-52)),('pool',(-247,205))]:print(n_,round
 h=open('work/walk.html',encoding='utf-8-sig').read()
 h=re.sub(r"const ROUTE=\[\[.*?\]\],RP",lambda m:"const ROUTE="+json.dumps(route,separators=(',',':'))+",RP",h,count=1,flags=re.S)
 open('work/walk.html','w',encoding='utf8').write(h)
-# 抄捷徑 NPC 的路線：B 不繞正門外圓環；C 在南邊路 x≈121 直接走校內南北向車道到北邊路（跳過整個東段）
-ic=next(i for i in range(1,len(pp0)) if pp0[i][1]<-120 and pp0[i-1][0]<121<=pp0[i][0])
-idn=next(i for i in range(ic,len(pp0)) if pp0[i][1]>190 and pp0[i-1][0]>121>=pp0[i][0])
-cut,_=sp(snap((pp0[ic][0],pp0[ic][1]))[0],snap((pp0[idn][0],pp0[idn][1]))[0])
-mk=lambda o:[[round(x,1),round(y,1)] for x,y in tr[:iK+1]+list(LineString(o).simplify(.8).coords)+tr[iK:]]
-SC=[mk(pp0),mk(pp0[:ic]+cut+pp0[idn:])]
-print('shortcut lens',[round(LineString(r+[r[0]]).length) for r in SC])
+# 抄捷徑 NPC 的路線（仍經過圓環南端與游泳池兩個集章點；捷徑段直線穿過草地，不穿建築與水面）：
+#  B 過了游泳池後，從北邊路西端（西北斜路起點）直線切到操場西南角的路，跳過斜路與西側路
+#  C 起跑後不繞操場，從起點直線往南穿過操場草地接到南邊的路
+pp=[tuple(q) for q in PPF]
+near=lambda q:min(range(len(pp)),key=lambda i:hypot(pp[i][0]-q[0],pp[i][1]-q[1]))
+mk=lambda head,o,tail:[[round(x,1),round(y,1)] for x,y in head+list(LineString(o).simplify(.8).coords)+tail]
+SC=[mk(tr[:iK+1],pp[:near((-284,205))+1]+[pp[-1]],tr[iK:]),mk(tr[:1],pp[near((-148,-66)):],tr[iK:])]
+for r_ in SC:
+ Ls=LineString(r_+[r_[0]]);print('shortcut len',round(Ls.length),'gate',round(Ls.distance(Point(417,-52)),1),'pool',round(Ls.distance(Point(-247,205)),1))
 h=open('work/walk.html',encoding='utf-8-sig').read();js="const SHORTCUTS="+json.dumps(SC,separators=(',',':'))+";"
 h=re.sub(r"const SHORTCUTS=\[.*?\]\]\];",lambda m:js,h,count=1,flags=re.S) if 'const SHORTCUTS=' in h else h.replace(",RP=[];",",RP=[];\n"+js,1)
 open('work/walk.html','w',encoding='utf8').write(h)
