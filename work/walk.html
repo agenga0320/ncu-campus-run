@@ -148,17 +148,26 @@ const CUT=[
  {bang:1,dur:2.6,tie:1,cam:p=>[PT(-20,-.8,1.9),PT(-6+10*p,0,1.4)]}];
 let cut=null,actx=null;
 function bangSound(){if(!actx)return;let n=actx.sampleRate*.6,b=actx.createBuffer(1,n,actx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(actx.sampleRate*.06));let src=actx.createBufferSource(),g=actx.createGain();g.gain.value=1.6;src.buffer=b;src.connect(g).connect(actx.destination);src.start()}
-// 人群嘈雜聲：幾段不同頻帶的雜訊、各自用慢速起伏調音量，聽起來像很多人在講話；槍響後變大聲（歡呼），結束時淡出
-let crowdGain=null;
-function crowdStart(){if(!actx||crowdGain)return;let n=actx.sampleRate*4,b=actx.createBuffer(1,n,actx.sampleRate),d=b.getChannelData(0),l=0;for(let i=0;i<n;i++){l=.97*l+.03*(Math.random()*2-1);d[i]=l*6}
- crowdGain=actx.createGain();crowdGain.gain.value=0;crowdGain.gain.linearRampToValueAtTime(.22,actx.currentTime+1.5);crowdGain.connect(actx.destination);
- [[350,1.3],[700,2.1],[1200,3.4],[1900,5.2]].forEach(([f,r],i)=>{let src=actx.createBufferSource(),bp=actx.createBiquadFilter(),g=actx.createGain(),lfo=actx.createOscillator(),lg=actx.createGain();
-  src.buffer=b;src.loop=true;bp.type='bandpass';bp.frequency.value=f;bp.Q.value=1.2;g.gain.value=.5;lfo.frequency.value=r;lg.gain.value=.4;lfo.connect(lg).connect(g.gain);
-  src.connect(bp).connect(g).connect(crowdGain);src.start(0,i*.9);lfo.start()})}
+// 人群嘈雜聲：用程式合成 14 個人在講話——每個人一個帶聲帶音高的振盪器，經過母音共振峰濾波，一個個音節快速換母音、音高起伏、講一陣停一陣；
+// 疊在一起就像旁邊很多人在交談。槍響後變大聲，結束時淡出
+let crowdGain=null,crowdVoices=[],crowdTimer=0;
+const VOWELS=[[730,1090],[270,2290],[300,870],[530,1840],[570,840],[440,1020],[660,1720],[490,1350]];
+function crowdStart(){if(!actx||crowdGain)return;let now=actx.currentTime,lp=actx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3000;
+ crowdGain=actx.createGain();crowdGain.gain.value=0;crowdGain.gain.linearRampToValueAtTime(.5,now+1.2);crowdGain.connect(lp).connect(actx.destination);
+ crowdVoices=Array.from({length:14},()=>{let o=actx.createOscillator(),f1=actx.createBiquadFilter(),f2=actx.createBiquadFilter(),env=actx.createGain(),pan=actx.createStereoPanner?actx.createStereoPanner():actx.createGain(),
+  male=Math.random()<.5,v={o,f1,f2,env,f0:male?95+Math.random()*50:180+Math.random()*70,amp:.03+Math.random()*.06,t:now+Math.random()*1.5};
+  o.type='sawtooth';o.frequency.value=v.f0;[f1,f2].forEach((f,i)=>{f.type='bandpass';f.Q.value=i?12:7});env.gain.value=0;if(pan.pan)pan.pan.value=Math.random()*1.6-.8;
+  o.connect(f1);o.connect(f2);f1.connect(env);f2.connect(env);env.connect(pan).connect(crowdGain);o.start();return v});
+ const plan=()=>{let end=actx.currentTime+1.5;for(const v of crowdVoices)while(v.t<end){
+   if(Math.random()<.12){v.env.gain.setTargetAtTime(0,v.t,.04);v.t+=.3+Math.random()*1.1;continue}  // 換氣、停頓
+   let [a,b]=VOWELS[Math.floor(Math.random()*VOWELS.length)],d=.1+Math.random()*.17,sc=v.f0>170?1.15:1;
+   v.f1.frequency.setTargetAtTime(a*sc,v.t,.025);v.f2.frequency.setTargetAtTime(b*sc,v.t,.025);v.o.frequency.setTargetAtTime(v.f0*(.85+Math.random()*.35),v.t,.06);
+   v.env.gain.setTargetAtTime(v.amp,v.t,.02);v.env.gain.setTargetAtTime(v.amp*.15,v.t+d*.7,.025);v.t+=d}};
+ plan();crowdTimer=setInterval(plan,700)}
 function crowdSet(v,t){if(crowdGain){crowdGain.gain.cancelScheduledValues(actx.currentTime);crowdGain.gain.setValueAtTime(crowdGain.gain.value,actx.currentTime);crowdGain.gain.linearRampToValueAtTime(v,actx.currentTime+t)}}
-function crowdStop(){if(!crowdGain)return;let g=crowdGain;crowdGain=null;g.gain.cancelScheduledValues(actx.currentTime);g.gain.setValueAtTime(g.gain.value,actx.currentTime);g.gain.linearRampToValueAtTime(0,actx.currentTime+1.5);setTimeout(()=>g.disconnect(),1700)}
+function crowdStop(){if(!crowdGain)return;let g=crowdGain;crowdGain=null;g.gain.cancelScheduledValues(actx.currentTime);g.gain.setValueAtTime(g.gain.value,actx.currentTime);g.gain.linearRampToValueAtTime(0,actx.currentTime+1.5);clearInterval(crowdTimer);let vs=crowdVoices;crowdVoices=[];setTimeout(()=>{vs.forEach(v=>v.o.stop());g.disconnect()},1700)}
 function cutShow(i){let c=CUT[i];cut.i=i;cut.el=0;$('cutov').innerHTML=c.ov||'';$('sub').style.display=c.bang?'none':'';$('who').textContent=c.who||'';$('line').textContent=c.t||'';
- document.body.classList.toggle('banging',!!c.bang);if(c.bang){cut.go=true;cut.goT=0;bangSound();crowdSet(.55,.3)}}
+ document.body.classList.toggle('banging',!!c.bang);if(c.bang){cut.go=true;cut.goT=0;bangSound();crowdSet(1.1,.3)}}
 function cutStart(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}cut={i:0,el:0,go:false,goT:0};crowdStart();document.body.classList.add('cut');cutShow(0)}
 function cutEnd(){if(!cut)return;let used=cut.go?cut.goT:0;cut=null;crowdStop();document.body.classList.remove('cut','banging');
  NPCS.forEach(n=>n.s+=n.v*Math.max(0,5-used));t0=performance.now();toast('綁鞋帶慢了 5 秒，大家已經出發了！')}
