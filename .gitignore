@@ -1,19 +1,27 @@
-# Blender scenes, old exports and bulky intermediates
-*.blend
-*.blend1
-*.glb
-outputs/NCU-campus-viewer.html
-outputs/NCU-campus.png
-*.zip
-# third-party imagery / documents not ours to redistribute (Google satellite capture, official campus map)
-work/lawn_sat.jpg
-work/campus-map.pdf
-work/campus-map.png
-# debug output
-work/ori_dbg.json
-work/ori_check.png
-work/dem-check.png
-work/test-walk.png
-work/viewer-check.png
-__pycache__/
-work/geo/
+# Only the published site, the packer and the core generator are kept in the repo.
+/*
+!/.gitignore
+!/.nojekyll
+!/index.html
+!/outputs/
+/outputs/*
+!/outputs/NCU-Walk.html
+!/work/
+/work/*
+# packer: walk.html + three.js + walk114.json -> outputs/NCU-Walk.html
+!/work/pack.py
+!/work/walk.html
+!/work/three.js
+!/work/walk114.json
+# core generator (geometry, terrain, building facts, imported models)
+!/work/geometry.py
+!/work/model-data.json
+!/work/geometry.json
+!/work/fetch_dem.py
+!/work/dem.json
+!/work/walkgeo.py
+!/work/buildings.json
+!/work/osm_entrances.json
+!/work/tb3d.py
+!/work/tb3d.json
+!/work/lawn_mask.png

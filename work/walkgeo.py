@@ -547,11 +547,13 @@ def booth(x,y,a):
  g=H(x,y)
  box('dcd9d0',x,y,g+.5,3.2,2.4,1.0,a);box('5f7f8c',x,y,g+1.65,3.1,2.3,1.3,a)
  box('dcd9d0',x,y,g+2.5,3.2,2.4,.4,a);box('8c8a84',x,y,g+2.82,3.9,3.1,.22,a);posts.append([x,y,1.9])
-def liftgate(x,y,a,L):
+def liftgate(x,y,a,L,up=False):
  g=H(x,y);box('e8c33a',x,y,g+.55,.45,.35,1.1,a);posts.append([x,y,.35])
  for k in range(int(L/.6)):
-  t=.4+k*.6;box('d8352a' if k%2==0 else 'f4f4f0',x+cos(a)*t,y+sin(a)*t,g+.95,.6,.09,.09,a)
-booth(372,29.5,0);liftgate(368,28.6,-pi/2,6);liftgate(366,30.4,pi/2,6)
+  t=.4+k*.6;c='d8352a' if k%2==0 else 'f4f4f0'
+  if up:box(c,x+cos(a)*.3,y+sin(a)*.3,g+.95+t,.09,.09,.6,a)  # raised arm stands up from the pivot
+  else:box(c,x+cos(a)*t,y+sin(a)*t,g+.95,.6,.09,.09,a)
+booth(372,29.5,0);liftgate(368,28.6,-pi/2,6,True);liftgate(366,30.4,pi/2,6,True)  # user: front gate arms open
 signs.append(['前門警衛室',372,31.2,pi,3,372,29.5,372,39,H(372,29.5)-.71])
 def road_at(x,y):
  l=min(roads,key=lambda l:l.distance(Point(x,y)));t=l.project(Point(x,y))
