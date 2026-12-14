@@ -1,0 +1,530 @@
+{
+ "_source": "floors: OSM building:levels where tagged, otherwise read by eye from the official NCU campus guide map (work/campus-map.png, 2020); walls from the same map. h = fixed height in metres for halls. Facades (wall/accent/windows/fins/dish/dome/glass_entry) and corrected floors for photographed buildings follow Wikimedia Commons photos in Category:Buildings of National Central University, Taiwan. Dormitory area, 行政大樓, 大講堂, 據德樓 follow Google Street View observation (2017-2026 imagery), viewed for reference only. Dormitory floor counts are from the NCU housing office dormitory pages (shsd.ncu.edu.tw/Dormitory), read 2026-12-14.",
+ "202690673": {
+  "floors": 3
+ },
+ "202690841": {
+  "floors": 5,
+  "wall": "b9b9b4",
+  "accent": "5e6b72",
+  "entries": [
+   [
+    -140,
+    251
+   ]
+  ],
+  "_entries_source": "Google 街景 2026-12-14",
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "202691135": {
+  "floors": 10,
+  "wall": "eeece6",
+  "accent": "d6a8a2",
+  "dish": true,
+  "dome": true,
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "202691136": {
+  "floors": 8,
+  "wall": "cfc4b4",
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "202691227": {
+  "floors": 4,
+  "wall": "bebcb4",
+  "fins": true,
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "202691228": {
+  "floors": 3,
+  "wall": "b8b6ae",
+  "fins": true,
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "202805379": {
+  "floors": 3,
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "202805783": {
+  "floors": 5,
+  "wall": "c79c88",
+  "accent": "f0ebe3",
+  "entry_toward": [
+   333,
+   280
+  ],
+  "_note": "entrance faces 烏龜池 (user)"
+ },
+ "202805788": {
+  "floors": 12,
+  "wall": "eceae4",
+  "accent": "8ea2b5",
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "202805967": {
+  "floors": 5,
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "202805968": {
+  "floors": 7,
+  "wall": "dbb5ad",
+  "_entry_checked": "Google 街景 2026-12-14：推估位置有門",
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "202805969": {
+  "floors": 5,
+  "wall": "b06a58",
+  "accent": "8c4f3c",
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "202805970": {
+  "floors": 9,
+  "wall": "a8665b",
+  "accent": "efe9e0",
+  "entries": [
+   [
+    173,
+    279
+   ]
+  ],
+  "_entries_source": "Google 街景 2026-12-14",
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "202806028": {
+  "floors": 5,
+  "wall": "d6aea2",
+  "accent": "9a9a96",
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "202806291": {
+  "floors": 2,
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "202806571": {
+  "floors": 2,
+  "wall": "e8e6de",
+  "fins": true,
+  "_entry_checked": "Google 街景 2026-12-14：推估位置有門",
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "202806573": {
+  "floors": 8,
+  "wall": "dedcd5",
+  "accent": "b9bdb9",
+  "_entry_checked": "Google 街景 2026-12-14：推估位置有門",
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "217833430": {
+  "floors": 3,
+  "wall": "e6e2d6",
+  "accent": "c9c5b8",
+  "windows": "ribbon",
+  "dish": true,
+  "_entry_checked": "Google 街景 2026-12-14：推估位置有門",
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "217833431": {
+  "floors": 11,
+  "wall": "bd9488",
+  "accent": "8f6a60",
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "264560214": {
+  "floors": 8,
+  "hillside": true,
+  "_floors_source": "住宿服務組網站 8 層；使用者：蓋在半山腰，從坡頂（西側校園）進入即 5 樓（官方災防表 5 樓應為坡頂以上層數）"
+ },
+ "268560615": {
+  "floors": 5,
+  "wall": "d9c69c",
+  "accent": "ece6d6",
+  "fins": true
+ },
+ "268560616": {
+  "floors": 5,
+  "wall": "bdbab2",
+  "dome": true
+ },
+ "268561417": {
+  "floors": 5,
+  "wall": "8f8680",
+  "accent": "6f6862"
+ },
+ "268561418": {
+  "floors": 2,
+  "wall": "c9c7c0",
+  "entries": [
+   [
+    193,
+    -253
+   ]
+  ],
+  "_entries_source": "Google 街景 2026-12-14",
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "268561421": {
+  "floors": 7,
+  "wall": "6e4b3e",
+  "accent": "3f2c24",
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料",
+  "model_front": [
+   1,
+   0
+  ],
+  "_model_front_source": "街景：東側（湖邊）有門樓、柱廊與坡屋頂小亭＝模型正面；北側（大享街215巷）為一般立面"
+ },
+ "268561422": {
+  "floors": 6
+ },
+ "268561932": {
+  "floors": 1,
+  "h": 8,
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "268561934": {
+  "h": 18
+ },
+ "268561936": {
+  "floors": 2,
+  "_entry_checked": "Google 街景 2026-12-14：推估位置有門",
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "268561940": {
+  "floors": 5,
+  "wall": "c4c4c0",
+  "accent": "a5a5a0",
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "268561943": {
+  "floors": 4
+ },
+ "268824430": {
+  "floors": 3,
+  "wall": "8a827a",
+  "accent": "a24f3e"
+ },
+ "268824431": {
+  "floors": 1
+ },
+ "268824432": {
+  "floors": 3,
+  "wall": "9c9a95",
+  "accent": "86847f",
+  "fins": true
+ },
+ "268824433": {
+  "floors": 4,
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "268824890": {
+  "floors": 3,
+  "wall": "a24f3e",
+  "accent": "9a9890",
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "268824891": {
+  "floors": 1
+ },
+ "268824892": {
+  "floors": 5,
+  "wall": "9a5044",
+  "accent": "a9a59c",
+  "_wall_source": "使用者提供的街景（2026-04）：紅磚外牆、一樓車行穿越通道"
+ },
+ "268840856": {
+  "floors": 3,
+  "wall": "e2d6b2",
+  "accent": "6e2b3a",
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "268840857": {
+  "floors": 3
+ },
+ "268840858": {
+  "floors": 2,
+  "wall": "a9a8a3",
+  "_entry_checked": "Google 街景 2026-12-14：推估位置有門",
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "268841451": {
+  "floors": 3,
+  "wall": "d7c49a",
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "268841452": {
+  "floors": 3,
+  "wall": "d7c49a"
+ },
+ "268841453": {
+  "floors": 5,
+  "wall": "9e5248",
+  "accent": "6e8fa3",
+  "glass_entry": true,
+  "_entry_checked": "Google 街景 2026-12-14：推估位置有門"
+ },
+ "268841454": {
+  "floors": 3,
+  "wall": "9e5248",
+  "accent": "6e8fa3",
+  "glass_entry": true,
+  "_entry_checked": "Google 街景 2026-12-14：推估位置有門",
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "268841455": {
+  "floors": 4,
+  "_entry_checked": "Google 街景 2026-12-14：推估位置有門"
+ },
+ "268843079": {
+  "floors": 3
+ },
+ "268843080": {
+  "floors": 5
+ },
+ "268843081": {
+  "floors": 3,
+  "wall": "aaa9a3",
+  "accent": "3e3e3c"
+ },
+ "268843082": {
+  "floors": 3,
+  "wall": "cfccc4",
+  "fins": true
+ },
+ "268845976": {
+  "floors": 5,
+  "wall": "c48c58",
+  "accent": "8c8c88",
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "268845987": {
+  "floors": 2
+ },
+ "268846328": {
+  "floors": 7,
+  "wall": "d8d8d4",
+  "accent": "a8836a",
+  "_entry_checked": "Google 街景 2026-12-14：推估位置有門",
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "268846329": {
+  "floors": 2,
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "268846332": {
+  "floors": 4,
+  "wall": "d2aaa0",
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "268846333": {
+  "floors": 1
+ },
+ "268851049": {
+  "floors": 7,
+  "wall": "e9e7e1",
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "268851921": {
+  "floors": 2
+ },
+ "268851922": {
+  "floors": 2
+ },
+ "268851923": {
+  "floors": 2
+ },
+ "268852724": {
+  "floors": 2
+ },
+ "268852725": {
+  "floors": 2
+ },
+ "268852726": {
+  "floors": 2
+ },
+ "268852727": {
+  "floors": 2
+ },
+ "268852728": {
+  "floors": 2
+ },
+ "268852729": {
+  "floors": 2
+ },
+ "268852730": {
+  "floors": 2
+ },
+ "268852731": {
+  "floors": 2
+ },
+ "268852732": {
+  "floors": 2
+ },
+ "269122545": {
+  "floors": 4,
+  "name": "教職員宿舍",
+  "_note": "OSM name 單一舍 (單身教職員宿舍); renamed per user"
+ },
+ "269122546": {
+  "floors": 4,
+  "wall": "d2d0c8",
+  "accent": "6f9e86",
+  "name": "教職員宿舍",
+  "_note": "OSM name 單二舍 (單身教職員宿舍); renamed per user"
+ },
+ "269122547": {
+  "floors": 3,
+  "wall": "a9aaa8",
+  "accent": "3c4448",
+  "_entry_checked": "Google 街景 2026-12-14：推估位置有門",
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "269122548": {
+  "floors": 4,
+  "name": "教職員宿舍",
+  "_note": "OSM name 單四舍 (單身教職員宿舍第四舍); renamed per user"
+ },
+ "269122549": {
+  "floors": 2
+ },
+ "269122550": {
+  "floors": 2
+ },
+ "269122551": {
+  "floors": 2
+ },
+ "270806669": {
+  "floors": 4,
+  "wall": "bdbbb3",
+  "fins": true,
+  "windows": "ribbon",
+  "entries": [
+   [
+    326,
+    31
+   ],
+   [
+    302,
+    32
+   ]
+  ],
+  "_entries_source": "Google 街景 2026-12-14",
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料",
+  "model_front": [
+   1,
+   0
+  ],
+  "_model_front_source": "街景：東側（停車場）有雨遮大門與館名牌＝模型正面；西側只有一般門"
+ },
+ "270806670": {
+  "floors": 1
+ },
+ "270806671": {
+  "floors": 1
+ },
+ "270954440": {
+  "floors": 1,
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "270954441": {
+  "floors": 2
+ },
+ "441733431": {
+  "floors": 5,
+  "wall": "ecebe6",
+  "accent": "e0a54a",
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "566172504": {
+  "floors": 1,
+  "name": "松苑餐廳",
+  "nosign": true,
+  "_note": "OSM name 打啵 is wrong; 1-storey annex in the notch of 松苑餐廳 (Google Maps 中大松苑餐廳 24.96704,121.19069)"
+ },
+ "678329041": {
+  "floors": 2
+ },
+ "678329042": {
+  "floors": 2
+ },
+ "678329043": {
+  "floors": 2
+ },
+ "678329044": {
+  "floors": 2
+ },
+ "678329045": {
+  "floors": 2
+ },
+ "678329046": {
+  "floors": 2
+ },
+ "996613836": {
+  "h": 28.7,
+  "entries": [
+   [
+    -52,
+    36
+   ]
+  ],
+  "_entries_source": "Google 街景 2026-12-14",
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料（官方高度 28.7 m / 31.2 m 取自台灣建築師作品頁）",
+  "model_front": [
+   1,
+   0
+  ],
+  "_model_front_source": "衛星：圓柱體在主樓東北角，模型圓柱在正面右端，故正面朝東"
+ },
+ "996613837": {
+  "h": 31.2,
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料（官方高度 28.7 m / 31.2 m 取自台灣建築師作品頁）"
+ },
+ "1041679633": {
+  "h": 15,
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料（2 樓，但為運動館挑高，高度估 15 m）"
+ },
+ "268851917": {
+  "h": 12,
+  "wall": "c9c6bc",
+  "accent": "5d7f8f",
+  "_note": "indoor pool hall of 國民運動中心; height estimated from satellite"
+ },
+ "202805154": {
+  "_entry_checked": "Google 街景 2026-12-14：推估位置有門"
+ },
+ "268851920": {
+  "_entry_checked": "Google 街景 2026-12-14：推估位置有門",
+  "floors": 3,
+  "_floors_source": "國立中央大學112年校園災害防救計畫 表2.4-2 校舍基本與現況調查資料"
+ },
+ "268841456": {
+  "entries": [
+   [
+    -98,
+    36
+   ]
+  ],
+  "_entries_source": "使用者：主入口在教學研究綜合大樓對面（東面）",
+  "model_front": [
+   1,
+   0
+  ],
+  "_model_front_source": "模型說明：+X 朝北、+Y 朝西，正面為東側高柱門廊；使用者：主入口朝教學研究綜合大樓（東）"
+ },
+ "269122190": {},
+ "269122194": {},
+ "269122195": {},
+ "269122196": {},
+ "269122197": {},
+ "269122198": {},
+ "269122199": {},
+ "269122200": {},
+ "269122201": {},
+ "269122202": {},
+ "269122203": {},
+ "269122204": {},
+ "269122205": {},
+ "269122609": {},
+ "269122610": {},
+ "269122611": {},
+ "1078713592": {}
+}

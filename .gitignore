@@ -1,0 +1,19 @@
+# Blender scenes, old exports and bulky intermediates
+*.blend
+*.blend1
+*.glb
+outputs/NCU-campus-viewer.html
+outputs/NCU-campus.png
+*.zip
+# third-party imagery / documents not ours to redistribute (Google satellite capture, official campus map)
+work/lawn_sat.jpg
+work/campus-map.pdf
+work/campus-map.png
+# debug output
+work/ori_dbg.json
+work/ori_check.png
+work/dem-check.png
+work/test-walk.png
+work/viewer-check.png
+__pycache__/
+work/geo/

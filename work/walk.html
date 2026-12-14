@@ -1,0 +1,80 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>中央大學校園路跑</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#d5e6eb;font:14px 'Microsoft JhengHei',sans-serif;color:#183a34}#world{position:fixed;inset:0;touch-action:none;cursor:grab}header,aside,nav,#info,#aim,#pad,footer{position:fixed;z-index:2}header,aside,nav,#info,#pad{background:#fffffff0;box-shadow:0 3px 24px #11282022;border-radius:13px}header{top:22px;left:22px;padding:16px 19px;width:255px}b{font-size:21px;letter-spacing:2px}small{font-size:11px;letter-spacing:1px;color:#536e63}select,button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}select{width:100%;padding:10px 0 3px;border-top:1px solid #d7dfd8;margin-top:12px}aside{right:22px;top:22px;padding:10px}#map{display:block;width:228px;height:155px;border-radius:7px;cursor:crosshair}aside div{display:flex;justify-content:space-between;margin:8px 3px 0}nav{bottom:32px;left:50%;transform:translateX(-50%);padding:6px;display:flex;white-space:nowrap}button{border-radius:8px;padding:10px 15px}button:hover,button.active{background:#1e5144;color:white}#info{left:22px;bottom:32px;padding:13px 16px;line-height:1.8;font-size:12px}#aim{top:50%;left:50%;border:1px solid #28413988;background:white;width:6px;height:6px;border-radius:50%;pointer-events:none}#pad{display:none;bottom:92px;left:16px;grid-template-columns:repeat(3,44px);padding:4px;touch-action:none}footer{bottom:6px;right:12px;font-size:10px;background:#ffffffc9;padding:2px 5px}a{color:inherit}#load{position:fixed;inset:0;display:grid;place-items:center;background:#f1f4ee;z-index:9}
+@media(max-width:950px),(pointer:coarse){#info{display:none}#pad{display:grid}header{width:180px;left:10px;top:10px;padding:10px}b{font-size:16px}header small{display:none}aside{top:10px;right:10px;padding:5px}#map{width:132px;height:94px}aside div{display:none}button{padding:10px}nav{bottom:26px}}
+#menu{position:fixed;inset:0;z-index:8;display:grid;place-content:center;justify-items:center;gap:14px;background:linear-gradient(#0d2a24aa,#0d2a24dd);color:white;text-align:center}#menu h1{margin:0;font-size:clamp(28px,7vw,44px);letter-spacing:6px}#menu p{margin:0 0 18px;letter-spacing:3px;color:#cfe3da}#menu button{width:240px;padding:16px;font-size:20px;letter-spacing:4px;background:#ffffffee;color:#183a34;border-radius:14px}#menu button:hover{background:#1e5144;color:white}#menu small{color:#cfe3da;min-height:1.2em}body.menu :is(header,aside,nav,#info,#pad,#aim){display:none!important}
+</style>
+<div id="menu"><h1>中央大學校園路跑</h1><p>NCU RUN</p><button id="run">開始路跑</button><button id="view">查看地圖</button><small id="soon"></small></div>
+<div id="load">正在載入校園…</div>
+<header><b>中大漫遊</b>　<small>NCU WALK</small><select id="place" aria-label="前往館舍"></select></header>
+<aside><canvas id="map" width="456" height="310"></canvas><div><small>點地圖移動</small><small>北 ↑</small></div></aside>
+<div id="aim"></div><div id="info">W A S D 或方向鍵移動　Shift 快走　空白鍵奔跑<br>拖曳轉頭　點「自由視角」後按 Esc 退出<br>戶外示意模型・入口及立面為推估</div>
+<nav><button id="look">自由視角</button><button id="sky">鳥瞰</button><button id="home">回起點</button><button id="help">操作</button><button id="back">首頁</button></nav>
+<div id="pad"><span></span><button data-k="KeyW">▲</button><span></span><button data-k="KeyA">◀</button><button data-k="KeyS">▼</button><button data-k="KeyD">▶</button></div>
+<footer>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors · ODbL</a>　地形：AWS Terrain Tiles　樓層依校園導覽圖目測・外觀示意</footer>
+<script>__THREE__</script><script>
+const D=__DATA__,T=THREE,$=id=>document.getElementById(id),S=new T.Scene(),C=new T.PerspectiveCamera(70,1,.08,3500),R=new T.WebGLRenderer({antialias:true}),el=R.domElement;
+el.id='world';document.body.prepend(el);R.setPixelRatio(Math.min(devicePixelRatio,1.5));R.outputEncoding=T.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+S.background=new T.Color(0xc9e4f1);S.fog=new T.FogExp2(0xd9e8ec,.0026);
+let sun=new T.DirectionalLight(0xfff1d9,0.88);S.add(sun,sun.target,new T.HemisphereLight(0xfffaff,0xb7b99f,.82));sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-78,right:78,bottom:-78,top:78,near:1,far:380});sun.shadow.normalBias=.045;sun.shadow.bias=-.00025;
+const cube=new T.BoxGeometry(),orb=new T.IcosahedronGeometry(1,1),mat=new T.MeshLambertMaterial({side:T.DoubleSide}),mix=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),dummy=new T.Object3D(),color=c=>new T.Color('#'+c).convertSRGBToLinear();
+for(const g of D.groups){
+ const pos=[],rgb=[];
+ for(let [c,...p] of g.f){let col=color(c);for(let k=1;k<p.length-1;k++)for(let [x,y,z] of [p[0],p[k],p[k+1]]){pos.push(x,z,-y);rgb.push(col.r,col.g,col.b)}}
+ if(pos.length){let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.computeVertexNormals();let o=new T.Mesh(geo,mix);o.castShadow=!!g.id;o.receiveShadow=true;S.add(o)}
+ for(let [arr,shape] of [[g.b,cube],[g.s,orb]])if(arr.length){let m=new T.InstancedMesh(shape,mat,arr.length);arr.forEach(([c,x,y,z,w,l,h,a=0],i)=>{dummy.position.set(x,z,-y);dummy.scale.set(w,h,l);dummy.rotation.set(0,a,0);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);m.setColorAt(i,color(c))});m.receiveShadow=true;m.castShadow=true;m.frustumCulled=false;S.add(m)}
+}
+const buildings=D.groups.filter(g=>g.id);
+const Gd=D.dem;function ground(x,y){let fx=(x-Gd.x0)/Gd.step,fy=(y-Gd.y0)/Gd.step,i=Math.min(Math.max(Math.floor(fx),0),Gd.nx-2),j=Math.min(Math.max(Math.floor(fy),0),Gd.ny-2);fx-=i;fy-=j;const h=(a,b)=>Gd.h[(j+b)*Gd.nx+i+a];return fx+fy<=1?h(0,0)+(h(1,0)-h(0,0))*fx+(h(0,1)-h(0,0))*fy:h(1,1)+(h(0,1)-h(1,1))*(1-fx)+(h(1,0)-h(1,1))*(1-fy)}
+for(let [i,[n,x,y,a,w,tx,ty,q,r,z=0,hide]] of D.signs.entries()){
+ if(!hide)$('place').add(new Option(n,i));if(n.startsWith('建築 '))continue;
+ let cv=document.createElement('canvas');cv.width=1024;cv.height=100;let ctx=cv.getContext('2d');ctx.fillStyle='#20463f';ctx.fillRect(0,0,1024,100);ctx.fillStyle='#fffbe8';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 68px Microsoft JhengHei, sans-serif';ctx.fillText(n,512,52,970);
+ let t=new T.CanvasTexture(cv);t.encoding=T.sRGBEncoding;let sign=new T.Mesh(new T.PlaneGeometry(w+.45,.54),new T.MeshBasicMaterial({map:t}));sign.position.set(x,3.53+z,-y);sign.rotation.y=a;S.add(sign)
+}
+const cells=new Map(),idx=(x,y)=>Math.floor(x/8)+Math.floor(y/8)*10000;
+function add(x,y,o){let k=idx(x,y);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(o)}
+function edge([x,y],[u,v],r){let dx=u-x,dy=v-y,l=dx*dx+dy*dy||1;for(let i=Math.floor((Math.min(x,u)-r)/8);i<=Math.floor((Math.max(x,u)+r)/8);i++)for(let j=Math.floor((Math.min(y,v)-r)/8);j<=Math.floor((Math.max(y,v)+r)/8);j++)add(i*8,j*8,[x,y,dx,dy,l,r])}
+let rings=[...D.boundary,...D.water.flat(1),...buildings.flatMap(g=>[g.p,...g.holes])];for(let p of rings)for(let i=1;i<p.length;i++)edge(p[i-1],p[i],.43);
+for(let [x,y,r] of D.posts)edge([x,y],[x,y],r+.32);
+for(let g of buildings)for(let [c,x,y,z,w,l,h,a] of g.b)if(h===3.35){edge([x,y],[x,y],.51)}
+function clear(x,y){for(let [a,b,u,v,l,r] of cells.get(idx(x,y))||[]){let t=Math.max(0,Math.min(1,((x-a)*u+(y-b)*v)/l));if((x-a-u*t)**2+(y-b-v*t)**2<r*r)return false}return true}
+function inside(x,y,p){let f=false;for(let i=1;i<p.length;i++){let [a,b]=p[i-1],[u,v]=p[i];if((b>y)!=(v>y)&&x<(u-a)*(y-b)/(v-b)+a)f=!f}return f}
+function legal(x,y){return clear(x,y)&&D.boundary.some(p=>inside(x,y,p))&&!D.water.some(([e,...h])=>inside(x,y,e)&&!h.some(p=>inside(x,y,p)))&&!buildings.some(g=>inside(x,y,g.p)&&!g.holes.some(p=>inside(x,y,p)))}
+let X,Y,yaw,pitch,over=false,keys={},drag=null,steps=0;
+function overview(v){over=v;$('sky').textContent=v?'返回步行':'鳥瞰';$('aim').hidden=v;S.fog.density=v?.00012:.0026;R.shadowMap.enabled=!v;if(v&&document.pointerLockElement)document.exitPointerLock()}
+function go(i){let [n,x,y,a,w,tx,ty,q,r]=D.signs[i];X=q;Y=r;yaw=Math.atan2(tx-X,ty-Y);pitch=.12;overview(false);$('place').value=i;keys={};$('place').blur()}
+$('place').add(new Option('選擇要前往的館舍',''),0);const HOME=Math.max(0,D.signs.findIndex(s=>s[0]==='依仁堂'));go(HOME);$('home').onclick=()=>go(HOME);$('place').onchange=e=>{if(e.target.value!=='')go(+e.target.value)};$('sky').onclick=()=>overview(!over);
+$('help').onclick=()=>{$('info').style.display=getComputedStyle($('info')).display==='none'?'block':'none'};
+$('look').onclick=()=>{overview(false);if(el.requestPointerLock)el.requestPointerLock();else alert('請在畫面上拖曳轉頭')};
+document.onpointerlockchange=()=>$('look').classList.toggle('active',!!document.pointerLockElement);
+function turn(dx,dy){if(over)return;yaw+=dx*.0035;pitch=Math.max(-1.33,Math.min(1.4,pitch-dy*.0035))}
+el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
+el.onpointermove=e=>{if(document.pointerLockElement)return;if(drag){turn(drag[0]-e.clientX,drag[1]-e.clientY);drag=[e.clientX,e.clientY]}};
+document.addEventListener('mousemove',e=>{if(document.pointerLockElement)turn(e.movementX,e.movementY)});
+el.onlostpointercapture=()=>drag=null;
+onkeydown=e=>{if(e.target.tagName==='SELECT')return;if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();keys[e.code]=true};onkeyup=e=>keys[e.code]=false;onblur=()=>{keys={};drag=null};
+document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys[b.dataset.k]=true};b.onlostpointercapture=()=>keys[b.dataset.k]=false});
+const map=$('map'),ctx=map.getContext('2d'),base=document.createElement('canvas');base.width=456;base.height=310;const m=base.getContext('2d'),mx=x=>228+(x-160)*.25,my=y=>155-(y-44)*.25;
+function draw(p,c,stroke=false){m.beginPath();p.forEach(([x,y])=>m.lineTo(mx(x),my(y)));m.fillStyle=m.strokeStyle=c;if(stroke){m.lineWidth=2;m.stroke()}else m.fill()}
+m.fillStyle='#e5ede7';m.fillRect(0,0,456,310);D.boundary.forEach(p=>draw(p,'#b3ca9c'));D.paths.forEach(p=>draw(p,'#fcfcf1',true));D.water.forEach(([e,...h])=>{draw(e,'#529ea6');h.forEach(p=>draw(p,'#b3ca9c'))});buildings.forEach(g=>draw(g.p,'#71877c'));
+map.onclick=e=>{let b=map.getBoundingClientRect(),x=((e.clientX-b.left)*456/b.width-228)/.25+160,y=(155-(e.clientY-b.top)*310/b.height)/.25+44;
+for(let r=0;r<45;r+=2)for(let k=0;k<24;k++){let a=x+r*Math.cos(k*.262),b=y+r*Math.sin(k*.262);if(legal(a,b)){X=a;Y=b;$('place').value='';pitch=.03;overview(false);return}}};
+function resize(){C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)}onresize=resize;resize();
+let prev=performance.now(),lastX=1e4,lastY=1e4;
+function frame(now){let dt=Math.min(.08,(now-prev)/1000);prev=now;
+let f=Number(!!(keys.KeyW||keys.ArrowUp))-Number(!!(keys.KeyS||keys.ArrowDown)),s=Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft)),len=Math.hypot(f,s);
+if(!over&&len){if($('place').value!=='')$('place').value='';let d=dt*(keys.Space?9:keys.ShiftLeft||keys.ShiftRight?4.5:1.85)/len,dx=(Math.sin(yaw)*f+Math.cos(yaw)*s)*d,dy=(Math.cos(yaw)*f-Math.sin(yaw)*s)*d;
+if(clear(X+dx,Y))X+=dx;if(clear(X,Y+dy))Y+=dy;steps+=dt*10}
+if(over){C.position.set(160,Math.max(950,1500/C.aspect),-43);C.lookAt(160,0,-44)}
+else{C.position.set(X,ground(X,Y)+1.68+(len?.025*Math.sin(steps):0),-Y);C.rotation.set(pitch,-yaw,0,'YXZ')}
+if(Math.hypot(X-lastX,Y-lastY)>10){sun.position.set(X+75,135,-Y+55);sun.target.position.set(X,ground(X,Y),-Y);sun.target.updateMatrixWorld();lastX=X;lastY=Y}
+ctx.drawImage(base,0,0);ctx.save();ctx.translate(mx(X),my(Y));ctx.rotate(yaw);ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(10,10);ctx.lineTo(0,6);ctx.lineTo(-10,10);ctx.closePath();ctx.fillStyle='#db5739';ctx.strokeStyle='white';ctx.lineWidth=3;ctx.fill();ctx.stroke();ctx.restore();
+R.render(S,C);requestAnimationFrame(frame)}
+$('load').remove();requestAnimationFrame(frame);
+// Home screen: the campus turns slowly behind it in bird's-eye view; keys are ignored until a mode is picked.
+function menu(on){document.body.classList.toggle('menu',on);$('menu').style.display=on?'':'none';if(document.pointerLockElement)document.exitPointerLock();overview(on);if(!on)go(HOME)}
+addEventListener('keydown',e=>{if(document.body.classList.contains('menu'))e.stopImmediatePropagation()},true);
+$('view').onclick=()=>menu(false);$('back').onclick=()=>menu(true);
+$('run').onclick=()=>{$('soon').textContent='路跑模式製作中，敬請期待'};
+menu(true);
+</script></html>
