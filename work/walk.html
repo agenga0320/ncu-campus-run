@@ -107,10 +107,10 @@ for(const [cx,cy] of [CK[0],CK[1]]){let i=0,b=1e9;RP.forEach(([x,y],k)=>{let d=(
  let [x,y,ux,uy]=at(CL[i]),put=(o,off)=>{let px=x+uy*off,py=y-ux*off;o.position.set(px,ground(px,py),-py);o.rotation.y=Math.PI-Math.atan2(-uy,ux);stations.add(o)};
  let st=figure('ffd43b','1f2a36','e8bd96','2a1d17');st.g.visible=true;put(st.g,3.4);
  let tb=new T.Mesh(new T.BoxGeometry(1.4,.75,.6),new T.MeshLambertMaterial({color:color('d9262c')}));tb.geometry.translate(0,.375,0);tb.castShadow=true;put(tb,2.5)}
-// 推人：靠近 NPC（1.8 m 內）按 E／「推」→ NPC 踉蹌 0.5 秒變慢，玩家亢奮 0.5 秒加速（橘色邊框、視角拉寬）；冷卻 1 秒
+// 推人：靠近 NPC（1.8 m 內）按 E／「推」→ NPC 踉蹌 0.5 秒變慢，玩家亢奮 3 秒加速（橘色邊框、視角拉寬）；冷卻 1 秒
 let hype=0,pushCd=0;
 function nearNpc(){let b=null,bd=1.8;for(const n of NPCS){let d=Math.hypot(n.x-X,n.y-Y);if(d<bd){bd=d;b=n}}return b}
-function push(){if(!runMode||done||over||pushCd>0)return;let n=nearNpc();if(!n)return;n.stun=.5;hype=.5;pushCd=1;toast('推！')}
+function push(){if(!runMode||done||over||pushCd>0)return;let n=nearNpc();if(!n)return;n.stun=.5;hype=3;pushCd=1;toast('推！')}
 $('pushhint').onclick=e=>{push();e.currentTarget.blur()};  // 靠近 NPC 時才出現的推按鈕（電腦也可按 E）
 function hypeTick(dt){hype=Math.max(0,hype-dt);pushCd=Math.max(0,pushCd-dt);document.body.classList.toggle('hype',runMode&&hype>0);
  let near=runMode&&!done&&!over&&pushCd===0&&!!nearNpc();document.body.classList.toggle('near',near);
