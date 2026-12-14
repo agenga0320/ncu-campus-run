@@ -22,6 +22,9 @@
 !/work/walkgeo.py
 !/work/dormwall.py
 !/work/runroute.py
+!/work/flatroads.py
+!/work/passage.py
+!/work/gateroad.py
 !/work/buildings.json
 !/work/osm_entrances.json
 !/work/tb3d.py
