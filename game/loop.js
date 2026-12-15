@@ -4,7 +4,7 @@ let prev=performance.now(),lastX=1e4,lastY=1e4;
 function frame(now){let dt=paused?0:Math.min(.08,(now-prev)/1000);prev=now;npcs(dt);hypeTick(dt);
 let f=Number(!!(keys.KeyW||keys.ArrowUp))-Number(!!(keys.KeyS||keys.ArrowDown)),s=Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft)),len;if(!f&&padFwd&&touchUI.matches)f=1;len=(done||paused||cut||ko)&&runMode?0:Math.hypot(f,s);
 const sprint=keys.Space||(touchUI.matches&&padRun),running=runMode&&len&&sprint;runner.visible=arch.visible=stations.visible=runMode&&!over;if(!runMode||over)$('guide').style.display='none';
-if(!over&&len){if($('place').value!=='')$('place').value='';let d=dt*(sprint?(runMode?8:9):4.5)*(hype>0?1.5:1)/len,dx=(Math.sin(yaw)*f+Math.cos(yaw)*s)*d,dy=(Math.cos(yaw)*f-Math.sin(yaw)*s)*d;
+if(!over&&len){if($('place').value!=='')$('place').value='';let d=dt*(riding?3*(runMode?8:9):sprint?(runMode?8:9):4.5)*(hype>0?1.5:1)/len,dx=(Math.sin(yaw)*f+Math.cos(yaw)*s)*d,dy=(Math.cos(yaw)*f-Math.sin(yaw)*s)*d;
 const n=Math.ceil(Math.hypot(dx,dy)/.25);for(let i=0;i<n;i++){if(clear(X+dx/n,Y))X+=dx/n;if(clear(X,Y+dy/n))Y+=dy/n}steps+=dt*10}  // 分小步檢查碰撞，畫面卡頓時一步太大也不會穿過薄圍籬
 ovLabels();
 // 鳥瞰時把近裁切面拉遠（高度的 1/4），深度精度才夠，道路和草地不會互相閃爍；回步行改回 0.08
@@ -12,8 +12,9 @@ let nr=over?Math.max(1,ovDist()/12):.08;if(C.near!==nr){C.near=nr;C.updateProjec
 if(over)OC.update();
 else if(runMode){let g=ground(X,Y);if(len){let a=Math.PI-(yaw+Math.atan2(s,f)),d=Math.atan2(Math.sin(a-face),Math.cos(a-face));face+=d*Math.min(1,dt*12)}
  ph+=dt*(len?(running?12:8.5):0)*(hype>0?1.5:1);
+ if(riding){for(let i=0;i<2;i++){me.legs[i].rotation.x=-1.1+.4*Math.sin(ph+i*Math.PI);me.arms[i].rotation.x=-1.05}runner.rotation.set(0,face,0,'YXZ');runner.position.set(X,g+.42,-Y)}else{  // 騎車：坐在車上踩踏板
  swing(me,ph,len?(running?.95:.45):0);
- runner.rotation.set(running?.18:0,face,0,'YXZ');runner.position.set(X,g+(running?.06*Math.abs(Math.sin(ph)):len?.02*Math.abs(Math.sin(ph)):0),-Y);
+ runner.rotation.set(running?.18:0,face,0,'YXZ');runner.position.set(X,g+(running?.06*Math.abs(Math.sin(ph)):len?.02*Math.abs(Math.sin(ph)):0),-Y)}
  let e=Math.max(.06,Math.min(1.2,.32-pitch*.8)),D=3.2,cx=X-Math.sin(yaw)*D*Math.cos(e),cy=Y-Math.cos(yaw)*D*Math.cos(e);
  C.position.set(cx,Math.max(g+1.5+D*Math.sin(e),ground(cx,cy)+.5),-cy);C.lookAt(X,g+2.1,-Y);guide();checkpoints();radar()}
 else{C.position.set(X,ground(X,Y)+1.68+(len?.025*Math.sin(steps):0),-Y);C.rotation.set(pitch,-yaw,0,'YXZ')}
