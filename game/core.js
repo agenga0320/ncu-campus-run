@@ -51,7 +51,8 @@ function edge([x,y],[u,v],r){let dx=u-x,dy=v-y,l=dx*dx+dy*dy||1;for(let i=Math.f
 let rings=[...D.boundary,...D.water.flat(1),...D.collision.flatMap(g=>[g.p,...g.holes])];for(let p of rings)for(let i=1;i<p.length;i++)edge(p[i-1],p[i],.43);
 for(let [x,y,r] of D.posts)edge([x,y],[x,y],r+.32);
 for(let g of buildings)for(let [c,x,y,z,w,l,h,a] of g.b)if(h===3.35){edge([x,y],[x,y],.51)}
-function clear(x,y){for(let [a,b,u,v,l,r] of cells.get(idx(x,y))||[]){let t=Math.max(0,Math.min(1,((x-a)*u+(y-b)*v)/l));if((x-a-u*t)**2+(y-b-v*t)**2<r*r)return false}return true}
+function clear(x,y){for(let [a,b,u,v,l,r] of cells.get(idx(x,y))||[]){let t=Math.max(0,Math.min(1,((x-a)*u+(y-b)*v)/l));if((x-a-u*t)**2+(y-b-v*t)**2<r*r)return false}
+ if(runMode)for(const [gx,gy] of D.guards||[])if((x-gx)**2+(y-gy)**2<.62*.62)return false;return true}  // 警衛只在路跑時出現，碰撞也只在路跑時算
 function inside(x,y,p){let f=false;for(let i=1;i<p.length;i++){let [a,b]=p[i-1],[u,v]=p[i];if((b>y)!=(v>y)&&x<(u-a)*(y-b)/(v-b)+a)f=!f}return f}
 function legal(x,y){return clear(x,y)&&D.boundary.some(p=>inside(x,y,p))&&!D.water.some(([e,...h])=>inside(x,y,e)&&!h.some(p=>inside(x,y,p)))&&!D.collision.some(g=>inside(x,y,g.p)&&!g.holes.some(p=>inside(x,y,p)))}
 let OC=null,X,Y,yaw,pitch,over=false,keys={},drag=null,steps=0,runMode=false;

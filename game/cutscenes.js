@@ -23,13 +23,14 @@ const CUT=[
  {bang:1,dur:2.6,tie:1,cam:p=>[PT(-20,-.8,1.9),PT(-6+10*p,0,1.4)]}];
 let cut=null,actx=null;
 function bangSound(){if(!actx)return;let n=actx.sampleRate*.6,b=actx.createBuffer(1,n,actx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(actx.sampleRate*.06));let src=actx.createBufferSource(),g=actx.createGain();g.gain.value=1.6;src.buffer=b;src.connect(g).connect(actx.destination);src.start()}
-function cutShow(i){let c=cut.list[i];cut.i=i;cut.el=0;$('cutov').innerHTML=c.ov||'';$('sub').style.display=c.bang?'none':'';$('who').textContent=c.who||'';$('line').textContent=c.t||'';
+function cutShow(i){let c=cut.list[i];cut.i=i;cut.el=0;cut.full=!c.t;$('cutov').innerHTML=c.ov||'';$('sub').style.display=c.bang?'none':'';$('who').textContent=c.who||'';$('line').textContent='';
  document.body.classList.toggle('banging',!!c.bang);if(c.bang){cut.go=true;cut.goT=0;bangSound()}}
 function cutStart(list=CUT,end=null){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}cut={i:0,el:0,go:false,goT:0,list,end};document.body.classList.add('cut');cutShow(0)}
 function cutEnd(){if(!cut)return;if(cut.end){let e=cut.end;cut=null;document.body.classList.remove('cut','banging');return e()}let used=cut.go?cut.goT:0;cut=null;document.body.classList.remove('cut','banging');
  NPCS.forEach(n=>n.s+=n.v*Math.max(0,5-used));t0=performance.now();toast('綁鞋帶慢了 5 秒，大家已經出發了！')}
 function cutTick(dt){let c=cut.list[cut.i],dur=c.dur||1.4+c.t.length*.2;cut.el+=dt;if(cut.go)cut.goT+=dt;
- if(cut.el>=dur){if(cut.i+1<cut.list.length)cutShow(cut.i+1);else return cutEnd()}
+ if(c.t&&!c.bang){if(!cut.full&&cut.el/.035>=c.t.length)cut.full=true;$('line').textContent=cut.full?c.t:c.t.slice(0,cut.el/.035|0)}  // 台詞逐字出現，和警衛對話框一樣：點畫面先顯示整句，再點換下一句
+ else if(cut.el>=dur)return cutNext()
  c=cut.list[cut.i];let p=Math.min(1,cut.el/(c.dur||1.4+(c.t||'').length*.2)),[cp,lk]=c.cam(p);C.position.copy(cp);C.lookAt(lk);
  let talk=!c.me&&!c.bang;hostF.arms[1].rotation.x=talk?-1.25:-.2;hostF.arms[0].rotation.x=talk?-.5-.35*Math.sin(cut.el*5):0;hostF.legs.forEach(l=>l.rotation.x=0);
  if(c.tie){runner.position.y-=.5;me.legs[0].rotation.x=-1.5;me.legs[1].rotation.x=.6;me.arms.forEach(a=>a.rotation.x=-1.1);runner.rotation.x=.35}
@@ -41,6 +42,8 @@ function drawCutMap(p){let cv=$('cutmap');if(!cv)return;let g=cv.getContext('2d'
  [[CK[0],'1・3 正門'],[CK[1],'2 游泳池']].forEach(([c,l])=>{g.beginPath();g.arc(mx(c[0]),my(c[1]),9,0,7);g.fillStyle='#c8282d';g.fill();g.fillStyle='#fff';g.fillText(l,mx(c[0]),my(c[1])-18)});
  g.beginPath();g.arc(mx(RP[0][0]),my(RP[0][1]),9,0,7);g.fillStyle='#fff';g.fill();g.fillStyle='#fff';g.fillText('起終點',mx(RP[0][0]),my(RP[0][1])+20);
  let [x,y]=at(p*MAIN.LEN);g.beginPath();g.arc(mx(x),my(y),6,0,7);g.fillStyle='#2b6cb0';g.strokeStyle='#fff';g.lineWidth=2;g.fill();g.stroke()}
+function cutNext(){if(cut.i+1<cut.list.length)cutShow(cut.i+1);else cutEnd()}
+$('cut').onclick=e=>{if(!cut||e.target.id==='skip'||cut.list[cut.i].bang)return;if(!cut.full){cut.full=true;$('line').textContent=cut.list[cut.i].t}else cutNext()};
 $('skip').onclick=()=>ko?(ko.t=Math.max(ko.t,5.2),ko.hit=true,koTick(0)):cutEnd();
 // 前三名頒獎動畫：操場內草地上的頒獎台（中間第 1、左邊第 2、右邊第 3），主持人、副校長、3 個體保生在台旁；結束才顯示完賽畫面
 let award=null;
@@ -89,7 +92,7 @@ function awardStart(rank){let {cx,cy,fx,fy,sx,sy}=AWD,  // 頒獎台（往跑道
 let ko=null;
 function koStart(n){if(ko)return;let f=figure('0b7285','f4f4f0','d9a87e','111111');f.g.visible=true;TAGM.forEach(m=>{let t=new T.Mesh(tagGeo,tagMat);t.applyMatrix4(m);f.g.add(t)});
  ko={n,f,t:0,hit:false};hype=0;keys={};padFwd=false;$('fwdbtn').classList.remove('on');if(document.pointerLockElement)document.exitPointerLock();
- document.body.classList.add('cut','ko');$('cutov').innerHTML='';$('sub').style.display='';$('who').textContent='體保生';$('line').textContent='體保生你也敢推啊！'}
+ document.body.classList.add('cut','ko');$('cutov').innerHTML='';$('sub').style.display='';$('who').textContent='體保生';{let s='體保生你也敢推啊！',n=0;$('line').textContent='';let t=setInterval(()=>{$('line').textContent=s.slice(0,++n);if(n>=s.length)clearInterval(t)},35)}}
 function koTick(dt){let k=ko,t=(k.t+=dt),n=k.n,f=k.f,g=ground(n.x,n.y),dx=X-n.x,dy=Y-n.y,a=Math.PI-Math.atan2(dx,dy);
  f.g.position.set(n.x,g,-n.y);f.g.rotation.set(0,a,0);f.legs.forEach(l=>l.rotation.x=0);
  let arm=t<2.4?0:t<2.8?.9*(t-2.4)/.4:t<3.05?.9-2.6*(t-2.8)/.25:t<3.6?-1.7:-1.7+(t-3.6)*2;f.arms[1].rotation.x=Math.max(-1.7,Math.min(.9,arm));f.arms[0].rotation.x=t<2.4?-.3*Math.sin(t*9):0;
