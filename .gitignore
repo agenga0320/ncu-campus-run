@@ -16,6 +16,7 @@
 /pipeline/*
 !/pipeline/*.py
 !/pipeline/patches/
+!/pipeline/ncu-emblem.png
 !/pipeline/model-data.json
 !/pipeline/geometry.json
 !/pipeline/dem.json
