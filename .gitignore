@@ -1,32 +1,26 @@
-# Only the published site, the packer and the core generator are kept in the repo.
+# 只有網站、遊戲程式、校園資料和產生資料的腳本進 git；viewer/（校園模型）、scratch/（暫存）不進
 /*
 !/.gitignore
 !/.nojekyll
 !/index.html
+!/README.md
+!/AGENTS.md
 !/outputs/
 /outputs/*
 !/outputs/NCU-Walk.html
-!/work/
-/work/*
-# packer: walk.html + three.js + walk114.json -> outputs/NCU-Walk.html
-!/work/pack.py
-!/work/walk.html
-!/work/three.js
-!/work/walk114.json
-# core generator (geometry, terrain, building facts, imported models)
-!/work/geometry.py
-!/work/model-data.json
-!/work/geometry.json
-!/work/fetch_dem.py
-!/work/dem.json
-!/work/walkgeo.py
-!/work/dormwall.py
-!/work/runroute.py
-!/work/flatroads.py
-!/work/passage.py
-!/work/gateroad.py
-!/work/buildings.json
-!/work/osm_entrances.json
-!/work/tb3d.py
-!/work/tb3d.json
-!/work/lawn_mask.png
+!/game/
+!/data/
+/data/*.tmp
+!/tools/
+!/pipeline/
+/pipeline/*
+!/pipeline/*.py
+!/pipeline/patches/
+!/pipeline/model-data.json
+!/pipeline/geometry.json
+!/pipeline/dem.json
+!/pipeline/buildings.json
+!/pipeline/osm_entrances.json
+!/pipeline/tb3d.json
+!/pipeline/lawn_mask.png
+__pycache__/
