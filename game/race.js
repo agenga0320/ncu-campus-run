@@ -62,3 +62,16 @@ for(const [cx,cy] of [CK[0],CK[1]]){let i=0,b=1e9;RP.forEach(([x,y],k)=>{let d=(
  let [x,y,ux,uy]=at(CL[i]),put=(o,off)=>{let px=x+uy*off,py=y-ux*off;o.position.set(px,ground(px,py),-py);o.rotation.y=Math.PI-Math.atan2(-uy,ux);stations.add(o)};
  let st=figure('ffd43b','1f2a36','e8bd96','2a1d17');st.g.visible=true;put(st.g,3.4);
  let tb=new T.Mesh(new T.BoxGeometry(1.4,.75,.6),new T.MeshLambertMaterial({color:color('d9262c')}));tb.geometry.translate(0,.375,0);tb.castShadow=true;put(tb,2.5)}
+
+// 拐角指引員：從路線找出轉彎超過 50° 的地方，站在彎外側、面向跑來的人，舉手指向要轉的方向（只在路跑時出現）
+const marshals=[];{const P=[];ROUTE.forEach(([x,y])=>{const q=P[P.length-1];if(!q||Math.hypot(x-q[0],y-q[1])>=2)P.push([x,y])});
+ const dir=(a,b)=>{const dx=P[b][0]-P[a][0],dy=P[b][1]-P[a][1],l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]},W=6,cand=[];
+ for(let i=W;i<P.length-W;i++){const a=dir(i-W,i),b=dir(i,i+W),t=Math.acos(Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1])));if(t>.87)cand.push({i,t,a,b})}
+ cand.sort((p,q)=>q.t-p.t);const used=[];
+ for(const c of cand){const [x,y]=P[c.i];if(used.some(([u,v])=>Math.hypot(u-x,v-y)<30))continue;used.push([x,y]);
+  let ox=c.a[0]-c.b[0],oy=c.a[1]-c.b[1],ol=Math.hypot(ox,oy)||1;ox/=ol;oy/=ol;
+  const spot=[4,3,-4,-3].map(k=>[x+ox*k,y+oy*k]).find(([u,v])=>legal(u,v));if(!spot)continue;
+  const f=figure('c6f432','1f2a36','e0b48e','2a1d17'),left=c.a[0]*c.b[1]-c.a[1]*c.b[0]>0;  // 螢光背心；left＝跑者要左轉
+  f.g.position.set(spot[0],ground(spot[0],spot[1]),-spot[1]);f.g.rotation.y=Math.atan2(-c.a[0],c.a[1]);  // 面向跑來的方向
+  f.arms[left?0:1].rotation.z=left?-1.45:1.45;f.arms[left?1:0].rotation.x=-.2;marshals.push(f)}  // 跑者左轉＝指引員的右手
+ setInterval(()=>{const on=runMode&&!over;marshals.forEach(m=>m.g.visible=on)},150)}

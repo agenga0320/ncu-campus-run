@@ -7,7 +7,7 @@ const myBike=new T.Group();{const M=c=>new T.MeshLambertMaterial({color:color(c)
  add(new T.BoxGeometry(.06,.06,.9),Y,0,.5,0,-.15);add(new T.BoxGeometry(.06,.6,.06),Y,0,.62,-.18,-.25);add(new T.BoxGeometry(.06,.75,.06),W,0,.68,.42,.3);
  add(new T.BoxGeometry(.18,.06,.26),K,0,.95,-.22);add(new T.BoxGeometry(.56,.04,.04),K,0,1.05,.36);add(new T.BoxGeometry(.34,.18,.3),W,0,.85,.6)}
 myBike.position.y=-.42;myBike.visible=false;runner.add(myBike);
-function setRiding(on){riding=on;myBike.visible=on;toast(on?'借到 YouBike 了！':'已還車')}
+function setRiding(on){riding=on;myBike.visible=on;document.body.classList.toggle('riding',on);padRun=false;keys.Space=false;toast(on?'借到 YouBike 了！':'已還車')}
 {const btn=document.createElement('button');btn.id='ubbtn';btn.className='actbtn';document.body.append(btn);
  const inStation=()=>(D.youbike||[]).some(([x0,y0,x1,y1])=>Math.hypot(Math.max(x0-X,0,X-x1),Math.max(y0-Y,0,Y-y1))<2.5);
  btn.onclick=()=>{if(riding)return setRiding(false);if(!owned.includes('card'))return talkStart([['我','可惜沒有悠遊卡⋯⋯']]);setRiding(true)};

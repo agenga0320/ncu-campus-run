@@ -87,7 +87,7 @@ function awardStart(rank){let {cx,cy,fx,fy,sx,sy}=AWD,  // 頒獎台（往跑道
   {who:'體保生三人',t:'可惡⋯⋯',cam:onPros,pose:pose('prosSad')},
   {who:'我',t:'如果被人懷疑⋯⋯我該怎麼辦呢？',me:1,cam:onMe,pose:pose('meWorry')}];
  L.forEach(c=>c.me=1);  // 不套用開場主持人的手勢
- cutStart(L,()=>document.body.classList.add('done'))}
+ cutStart(L,()=>{S.remove(award);award=null;out:for(let r=1;r<20;r+=.5)for(let k=0;k<24;k++){let a=X+r*Math.cos(k*.262),b=Y+r*Math.sin(k*.262);if(legal(a,b)){X=a;Y=b;break out}}  /* 站在頒獎台上會卡住，移到旁邊空地 */toast($('donet').innerText.replace(/\n/g,'　'))})}  // 頒獎完不結束遊戲，可以繼續自由走動
 // 推了體保生：他停下來轉身罵人 → 一拳揍過來（碰！）→ 主角倒地 → 遊戲結束，只能回首頁
 let ko=null;
 function koStart(n){if(ko)return;let f=figure('0b7285','f4f4f0','d9a87e','111111');f.g.visible=true;TAGM.forEach(m=>{let t=new T.Mesh(tagGeo,tagMat);t.applyMatrix4(m);f.g.add(t)});

@@ -2,7 +2,8 @@
 // Home screen: the campus turns slowly behind it in bird's-eye view; keys are ignored until a mode is picked.
 function menu(on,run=false){setPause(false);if(award){S.remove(award);award=null}if(cut){cut=null;document.body.classList.remove('cut','banging')}if(ko){S.remove(ko.f.g);ko=null;document.body.classList.remove('cut','ko','banging','kodone')}runMode=run&&!on;padFwd=false;$('fwdbtn').classList.remove('on');document.body.classList.remove('done');clearTimeout(menu.t);$('info').style.display='';if(!on){$('infot').innerHTML=runMode?'W A S D 或方向鍵走路　按住空白鍵跑步<br>靠近其他跑者按 E 推開　拖曳畫面轉動視角':'W A S D 或方向鍵移動　空白鍵奔跑<br>拖曳轉頭　點「自由視角」後按 Esc 退出';menu.t=setTimeout(()=>$('info').style.display='none',10000)}document.body.classList.toggle('run',runMode);document.body.classList.toggle('menu',on);$('menu').style.display=on?'':'none';if(document.pointerLockElement)document.exitPointerLock();overview(on);if(!on)go(HOME)}
 addEventListener('keydown',e=>{if(runMode&&e.code==='KeyP'&&!done&&!cut&&!ko){setPause(!paused);e.stopImmediatePropagation()}else if(document.body.classList.contains('menu')||document.body.classList.contains('done')||paused)e.stopImmediatePropagation()},true);
-$('view').onclick=()=>menu(false);$('quit').onclick=$('doneb').onclick=()=>menu(true);  // 直接退出：不存檔回首頁$('back').onclick=()=>menu(true);
+$('view').onclick=()=>menu(false);$('quit').onclick=$('doneb').onclick=()=>menu(true);  // 直接退出：不存檔回首頁
+$('back').onclick=()=>menu(true);
 $('run').onclick=()=>{menu(false,true);startRun(true)};
 // 暫停與存檔：暫停時時間與所有人都停住（計時扣掉暫停的時間）；存檔存在這台裝置的瀏覽器（localStorage），首頁「繼續路跑」可接著跑
 const SAVE='ncuRunSave';let pausedAt=0;

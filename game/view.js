@@ -2,7 +2,7 @@
 function overview(v){over=v;if(OC)OC.enabled=v;if(v){let g=ground(160,43);OC.target.set(160,g,-43);C.position.set(160,g+Math.max(950,1500/C.aspect),-43+40);OC.update()}document.body.classList.toggle('over',v);$('sky').textContent=v?'返回步行':'鳥瞰';$('aim').hidden=v;S.fog.density=v?.00012:.0026;R.shadowMap.enabled=!v;if(v&&document.pointerLockElement)document.exitPointerLock()}
 function go(i){let [n,x,y,a,w,tx,ty,q,r]=D.signs[i];X=q;Y=r;if(!legal(X,Y)){search:for(let d=.5;d<45;d+=.5)for(let k=0;k<36;k++){let a=q+d*Math.cos(k*.17453),b=r+d*Math.sin(k*.17453);if(legal(a,b)){X=a;Y=b;break search}}}yaw=Math.atan2(tx-X,ty-Y);pitch=D.refined[n]??.12;overview(false);$('place').value=i;keys={};$('place').blur()}
 $('place').add(new Option('選擇要前往的館舍',''),0);const HOME=Math.max(0,D.signs.findIndex(s=>s[0]==='依仁堂'));go(HOME);$('home').onclick=()=>go(HOME);$('place').onchange=e=>{if(e.target.value!=='')go(+e.target.value)};$('sky').onclick=()=>overview(!over);
-$('help').onclick=()=>{$('info').style.display=getComputedStyle($('info')).display==='none'?'block':'none'};$('infox').onclick=()=>$('info').style.display='none';
+$('infox').onclick=()=>$('info').style.display='none';
 $('look').onclick=()=>{overview(false);if(el.requestPointerLock)el.requestPointerLock();else alert('請在畫面上拖曳轉頭')};
 document.onpointerlockchange=()=>$('look').classList.toggle('active',!!document.pointerLockElement);
 function turn(dx,dy){if(over)return;yaw+=dx*.0035;pitch=Math.max(-1.33,Math.min(1.4,pitch-dy*.0035))}
@@ -40,4 +40,6 @@ let padFwd=false;$('fwdbtn').onpointerdown=e=>{e.preventDefault();padFwd=!padFwd
 const map=$('map'),ctx=map.getContext('2d'),base=document.createElement('canvas');base.width=456;base.height=310;const m=base.getContext('2d'),mx=x=>228+(x-160)*.25,my=y=>155-(y-44)*.25;
 function draw(p,c,stroke=false){m.beginPath();p.forEach(([x,y])=>m.lineTo(mx(x),my(y)));m.fillStyle=m.strokeStyle=c;if(stroke){m.lineWidth=2;m.stroke()}else m.fill()}
 m.fillStyle='#e5ede7';m.fillRect(0,0,456,310);D.boundary.forEach(p=>draw(p,'#b3ca9c'));D.paths.forEach(p=>draw(p,'#fcfcf1',true));D.water.forEach(([e,...h])=>{draw(e,'#529ea6');h.forEach(p=>draw(p,'#b3ca9c'))});D.collision.forEach(g=>draw(g.p,'#71877c'));
-map.onclick=e=>{if(runMode)return;let b=map.getBoundingClientRect();jumpTo(((e.clientX-b.left)*456/b.width-228)/.25+160,(155-(e.clientY-b.top)*310/b.height)/.25+44)};
+// 路跑：右上「地圖」按鈕打開放大的俯瞰地圖（有路線和自己的位置），點地圖關閉
+{const b=document.createElement('button');b.id='mapbtn';b.textContent='地圖';document.body.append(b);b.onclick=()=>document.body.classList.add('bigmap')}
+map.onclick=e=>{if(runMode)return document.body.classList.remove('bigmap');let b=map.getBoundingClientRect();jumpTo(((e.clientX-b.left)*456/b.width-228)/.25+160,(155-(e.clientY-b.top)*310/b.height)/.25+44)};
