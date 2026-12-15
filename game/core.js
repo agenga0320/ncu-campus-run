@@ -8,7 +8,7 @@ const groves=[];let treesOn=true;
 $('grove').onclick=()=>{treesOn=!treesOn;for(const [mesh,idx] of groves){for(let [i,matrix] of idx)mesh.setMatrixAt(i,treesOn?matrix:new T.Matrix4().makeScale(0,0,0));mesh.instanceMatrix.needsUpdate=true}$('grove').textContent=treesOn?'隱藏樹木':'顯示樹木'};
 // 建築模型：data/models.json 列出每棟的模型檔（tools/sync_models.py 從 taiwan-buildings-3d 換算產生），各自載入，載到就放進場景
 // .bin 格式：頂點 float32×3（three.js 座標）、三角形索引（uint16，頂點超過 65535 用 uint32）、每個三角面的顏色編號 uint8
-const campusMeshes=new Map(),passageMeshes=new Map();
+const campusMeshes=new Map();
 function modelMesh(buf,m,palette,hide,recolor={}){  // recolor：把某些顏色換掉（例如穿堂把底座顯示成天花板）
  palette=palette.map(c=>recolor[c]||c);hide=hide.filter(c=>!recolor[c]);
  const xyz=new Float32Array(buf,0,m.nv*3),idx=new (m.big?Uint32Array:Uint16Array)(buf,m.nv*12,m.nt*3),cols=new Uint8Array(buf,m.nv*12+m.nt*3*(m.big?4:2),m.nt),pal=palette.map(color);
@@ -21,8 +21,9 @@ function modelMesh(buf,m,palette,hide,recolor={}){  // recolor：把某些顏色
   geo.setIndex(new T.BufferAttribute(index.subarray(0,t),1))}
  const obj=new T.Mesh(geo,mix);obj.castShadow=obj.receiveShadow=true;S.add(obj);return obj}
 const loadBin=m=>fetch('../data/models/'+m.file+'?v='+m.hash).then(r=>{if(!r.ok)throw Error(m.file+' '+r.status);return r.arrayBuffer()});
-for(const e of window.MODELS.models)loadBin(e.mesh).then(b=>{const o=modelMesh(b,e.mesh,e.palette,e.hide,e.recolor);o.name=e.group;campusMeshes.set(e.model,o);
- if(e.passage && e.passage.hash!==e.mesh.hash)return loadBin(e.passage).then(b=>{const a=modelMesh(b,e.passage,e.passage.palette,[]);a.visible=false;passageMeshes.set(e.model,a)})}).catch(err=>console.error('模型載入失敗',e.model,err));
+// 有 passage（一樓挖空的穿堂版）的建築固定用穿堂版
+for(const e of window.MODELS.models){const p=e.passage&&e.passage.hash!==e.mesh.hash?e.passage:null;
+ loadBin(p||e.mesh).then(b=>{const o=p?modelMesh(b,p,p.palette||e.palette,[]):modelMesh(b,e.mesh,e.palette,e.hide,e.recolor);o.name=e.group;campusMeshes.set(e.model,o)}).catch(err=>console.error('模型載入失敗',e.model,err))}
 for(const g of D.groups){
  const pos=[],rgb=[];
  for(let [c,...p] of g.f){let col=color(c);for(let k=1;k<p.length-1;k++)for(let [x,y,z] of [p[0],p[k],p[k+1]]){pos.push(x,z,-y);rgb.push(col.r,col.g,col.b)}}

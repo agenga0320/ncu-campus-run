@@ -1,16 +1,6 @@
 // 鳥瞰、前往館舍、滑鼠／觸控／鍵盤操作、右上地圖
 function overview(v){over=v;if(OC)OC.enabled=v;if(v){let g=ground(160,43);OC.target.set(160,g,-43);C.position.set(160,g+Math.max(950,1500/C.aspect),-43+40);OC.update()}document.body.classList.toggle('over',v);$('sky').textContent=v?'返回步行':'鳥瞰';$('aim').hidden=v;S.fog.density=v?.00012:.0026;R.shadowMap.enabled=!v;if(v&&document.pointerLockElement)document.exitPointerLock()}
-let wingDetail=false;
-function showCampusParts(){
- const wing=wingDetail&&!runMode&&!over&&Math.hypot(X+498,Y+140)<85;
- const ext=campusMeshes.get('engineering5-b-extension');if(ext)ext.visible=wing;  // 模型是陸續載入的，可能還沒到
- const nearPassage=!over&&X>242&&X<272&&Y>337&&Y<352;
- for(const [key,variant] of passageMeshes){
-   const on=key==='engineering5-complex'?wing:nearPassage;
-   variant.visible=on;campusMeshes.get(key).visible=!on
- }
-}
-let autoHide=false;function go(i){let [n,x,y,a,w,tx,ty,q,r]=D.signs[i];wingDetail=n==="工程五館 B 棟增建翼";if(autoHide&&!treesOn) $("grove").click();autoHide=(n.startsWith("綜教館")||n==="女十四舍"||n==="大講堂"||n==="管理學院二館"||n==="科三館"||n.startsWith("科學二館"))&&treesOn;if(autoHide)$("grove").click();X=q;Y=r;if(!legal(X,Y)){search:for(let d=.5;d<45;d+=.5)for(let k=0;k<36;k++){let a=q+d*Math.cos(k*.17453),b=r+d*Math.sin(k*.17453);if(legal(a,b)){X=a;Y=b;break search}}}yaw=Math.atan2(tx-X,ty-Y);pitch=D.refined[n]??.12;overview(false);$('place').value=i;keys={};$('place').blur()}
+function go(i){let [n,x,y,a,w,tx,ty,q,r]=D.signs[i];X=q;Y=r;if(!legal(X,Y)){search:for(let d=.5;d<45;d+=.5)for(let k=0;k<36;k++){let a=q+d*Math.cos(k*.17453),b=r+d*Math.sin(k*.17453);if(legal(a,b)){X=a;Y=b;break search}}}yaw=Math.atan2(tx-X,ty-Y);pitch=D.refined[n]??.12;overview(false);$('place').value=i;keys={};$('place').blur()}
 $('place').add(new Option('選擇要前往的館舍',''),0);const HOME=Math.max(0,D.signs.findIndex(s=>s[0]==='依仁堂'));go(HOME);$('home').onclick=()=>go(HOME);$('place').onchange=e=>{if(e.target.value!=='')go(+e.target.value)};$('sky').onclick=()=>overview(!over);
 $('help').onclick=()=>{$('info').style.display=getComputedStyle($('info')).display==='none'?'block':'none'};$('infox').onclick=()=>$('info').style.display='none';
 $('look').onclick=()=>{overview(false);if(el.requestPointerLock)el.requestPointerLock();else alert('請在畫面上拖曳轉頭')};

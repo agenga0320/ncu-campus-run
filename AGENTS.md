@@ -23,7 +23,7 @@ python tools/sync_models.py --check
 新建築在遊戲裡沒有碰撞範圍（人會穿過去）；需要的話在 `pipeline/patches/` 加一支修補，把外框加進 `data/walk114.json` 的 `collision`。
 
 ### 一樓可以穿過的通道
-另外做一份挖開一樓的模型放在同一資料夾，命名 `passage.3mf`，用同一組 placement。同步時會轉成 `<模型名>.passage.bin`。遊戲何時換成通道版寫在 `game/view.js` 的 `showCampusParts()`。
+另外做一份挖開一樓的模型放在同一資料夾，命名 `passage.3mf`，用同一組 placement。同步時會轉成 `<模型名>.passage.bin`。有通道版的建築，遊戲固定顯示通道版（`game/core.js` 載入模型那段），不做切換。
 
 ### 換算規則（改 tools/sync_models.py 前先看）
 3MF 單位 mm；模型中心取頂點外框中心，高度從最低點算起，再扣掉底座厚度；依 placement 縮放、旋轉、移到校園座標。少數幾棟另有 `shift`（公尺）修正中心。規則對現有 117 棟逐點驗證過，誤差 0。

@@ -1371,25 +1371,6 @@
     "nt": 26042,
     "big": false,
     "hash": "22d42552ad60"
-   },
-   "passage": {
-    "file": "engineering5-complex.passage.bin",
-    "nv": 11752,
-    "nt": 23381,
-    "big": false,
-    "hash": "a02079f1603e",
-    "palette": [
-     "EBE5D7",
-     "365563",
-     "E2DDCD",
-     "C8D5D6",
-     "929797",
-     "929C9B",
-     "B83229",
-     "D4D1C3",
-     "918F84"
-    ],
-    "manual": "通道版模型，來源不明，照原樣保留"
    }
   },
   {
@@ -5536,44 +5517,6 @@
    }
   },
   {
-   "group": "131 工程五館 B 棟增建翼",
-   "model": "engineering5-b-extension",
-   "palette": [
-    "C4C7BD",
-    "D7D6C6",
-    "A2947E",
-    "345C65",
-    "D9E2DB",
-    "777F77",
-    "ADC6C9",
-    "52616A",
-    "B5BDA6",
-    "929C9B",
-    "C8D5D6",
-    "EBE5D7"
-   ],
-   "hide": [
-    "52616A",
-    "B5BDA6"
-   ],
-   "placement": [
-    -498.0595,
-    -139.05124999999998,
-    19.2074,
-    180,
-    0.346,
-    3.0
-   ],
-   "sha256": "91ea11b29585cd1d1494bbefab71b179245db69efe6cd232d0ce108cfebbc7b2",
-   "mesh": {
-    "file": "engineering5-b-extension.bin",
-    "nv": 3376,
-    "nt": 6892,
-    "big": false,
-    "hash": "b8a33a8e50ff"
-   }
-  },
-  {
    "group": "130 聽松台",
    "model": "ting-song-streetfront-canopy",
    "palette": [
@@ -5667,6 +5610,7 @@
   }
  ],
  "removed": [
-  "osm-1078713592"
+  "osm-1078713592",
+  "engineering5-b-extension"
  ]
 }

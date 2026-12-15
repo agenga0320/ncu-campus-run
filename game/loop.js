@@ -1,7 +1,7 @@
 // 每一格畫面的更新
 function resize(){C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)}onresize=resize;resize();
 let prev=performance.now(),lastX=1e4,lastY=1e4;
-function frame(now){showCampusParts();let dt=paused?0:Math.min(.08,(now-prev)/1000);prev=now;npcs(dt);hypeTick(dt);
+function frame(now){let dt=paused?0:Math.min(.08,(now-prev)/1000);prev=now;npcs(dt);hypeTick(dt);
 let f=Number(!!(keys.KeyW||keys.ArrowUp))-Number(!!(keys.KeyS||keys.ArrowDown)),s=Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft)),len;if(!f&&padFwd&&touchUI.matches)f=1;len=(done||paused||cut||ko)&&runMode?0:Math.hypot(f,s);
 const sprint=keys.Space||(touchUI.matches&&padRun),running=runMode&&len&&sprint;runner.visible=arch.visible=stations.visible=runMode&&!over;if(!runMode||over)$('guide').style.display='none';
 if(!over&&len){if($('place').value!=='')$('place').value='';let d=dt*(sprint?(runMode?8:9):4.5)*(hype>0?1.5:1)/len,dx=(Math.sin(yaw)*f+Math.cos(yaw)*s)*d,dy=(Math.cos(yaw)*f-Math.sin(yaw)*s)*d;
