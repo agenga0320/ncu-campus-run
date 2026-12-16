@@ -1,19 +1,20 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>中央大學校園路跑</title>
-<link rel="stylesheet" href="../game/style.css?v=20261216104256">
+<link rel="stylesheet" href="../game/style.css?v=20261216232457">
 <div id="menu"><h1>中央大學校園路跑</h1><p>NCU RUN</p><button id="cont" disabled>繼續路跑</button><button id="run">開始路跑</button><button id="wardbtn">倉庫</button><button id="view">查看地圖</button></div>
 <div id="load">正在載入校園…</div>
 <header><b>中大漫遊</b>　<small>NCU WALK</small><select id="place" aria-label="前往館舍"></select></header>
 <aside><canvas id="map" width="456" height="310"></canvas><div><small>點地圖移動</small><small>北 ↑</small></div></aside>
 <button id="pausebtn" aria-label="暫停" title="暫停"><svg viewBox="0 0 20 20" width="20" height="20"><rect x="4" y="3" width="4" height="14" rx="1" fill="#fff"/><rect x="12" y="3" width="4" height="14" rx="1" fill="#fff"/></svg></button><div id="pause"><h2>暫停</h2><button id="resume">繼續</button><button id="savequit">存檔退出</button><button id="quit">直接退出</button></div><div id="cloth" aria-label="集章布"><div>正門</div><div>游泳池</div><div>正門</div></div><div id="toast"></div><div id="hype"></div><button id="pushhint">推</button><div id="runmap"><div id="lap">1/2</div><canvas id="radar" width="220" height="220"></canvas></div><div id="cut"><div id="cutov"></div><div id="sub"><b id="who"></b><p id="line"></p></div><div id="bang">碰！</div><button id="skip">跳過 ▶▶</button></div><div id="ward"><h2>倉庫</h2><p class="wsub">路跑拿到的獎品都收在這裡，點紀念衫可以換上</p><div id="wardopts"></div><button id="wardok">完成</button></div><div id="kov"><h2>遊戲結束</h2><p>推了體保生，被一拳揍倒⋯⋯</p><button id="kob">回到首頁</button></div><div id="done"><h2>完賽！</h2><p id="donet"></p><div id="prize"></div><button id="doneb">回首頁</button></div><svg id="guide" viewBox="0 0 60 60"><path d="M30 4L54 46L30 35L6 46Z" fill="#ffd400" stroke="#6b4a00" stroke-width="3" stroke-linejoin="round"/></svg><div id="aim"></div><div id="info"><button id="infox" aria-label="關閉">✕</button><span id="infot"></span></div>
-<div id="ovlab"></div><nav><button id="look">自由視角</button><button id="sky">鳥瞰</button><div id="zoom"><button id="zin" aria-label="放大">＋</button><button id="zout" aria-label="縮小">－</button></div><button id="home">回起點</button><button id="grove">隱藏樹木</button><button id="back">首頁</button></nav>
+<div id="ovlab"></div><nav><button id="look">自由視角</button><button id="sky">鳥瞰</button><div id="zoom"><button id="zin" aria-label="放大">＋</button><button id="zout" aria-label="縮小">－</button></div><button id="grove">隱藏樹木</button><button id="back">回首頁</button></nav>
 <div id="pad"><button id="fwdbtn" aria-pressed="false">前進</button><button id="runbtn" class="on" aria-pressed="true">跑</button></div>
 <footer>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors · ODbL</a>　地形：AWS Terrain Tiles　樓層依校園導覽圖目測・外觀示意</footer>
-<script src="../data/three.js?v=20261216104256"></script><script src="../data/orbit.js?v=20261216104256"></script>
+<script src="../data/three.js?v=20261216232457"></script><script src="../data/gltf-loader.js?v=20261216232457"></script><script src="../data/orbit.js?v=20261216232457"></script>
 <script>
 // 遊戲由 game/ 底下的 js 依序接成一段程式執行（接在一起才保有原本單一 script 的變數與函式提升行為），校園資料另外載入
-(async()=>{const V='20261216104256',FILES=["core.js", "figure.js", "storage.js", "youbike.js", "route.js", "race.js", "cutscenes.js", "rules.js", "view.js", "loop.js", "menu.js"];
+(async()=>{const V='20261216232457',FILES=["core.js", "figure.js", "storage.js", "youbike.js", "route.js", "race.js", "cutscenes.js", "rules.js", "view.js", "loop.js", "menu.js"];
  const get=(u,what)=>fetch(u+'?v='+V).then(r=>{if(!r.ok)throw Error(what+' '+r.status);return r});
- const [data,models,...code]=await Promise.all([get('../data/walk114.json','校園資料').then(r=>r.json()),get('../data/models.json','模型清單').then(r=>r.json()),...FILES.map(f=>fetch('../game/'+f+'?v='+V).then(r=>{if(!r.ok)throw Error(f+' '+r.status);return r.text()}))]);
- window.CAMPUS=data;window.MODELS=models;const s=document.createElement('script');s.text=code.join('\n')+'\n//# sourceURL=ncu-game.js';document.body.append(s)
+ const terrainPack=THREE.GLTFLoader?new Promise(resolve=>new THREE.GLTFLoader().load('../data/grounds.glb?v='+V,resolve,undefined,err=>{console.warn('使用原有地表',err);resolve(null)})):Promise.resolve(null);
+ const [site,data,models,...code]=await Promise.all([terrainPack,get('../data/walk114.json','校園資料').then(r=>r.json()),get('../data/models.json','模型清單').then(r=>r.json()),...FILES.map(f=>fetch('../game/'+f+'?v='+V).then(r=>{if(!r.ok)throw Error(f+' '+r.status);return r.text()}))]);
+ window.siteGLTF=site;window.CAMPUS=data;window.MODELS=models;const s=document.createElement('script');s.text=code.join('\n')+'\n//# sourceURL=ncu-game.js';document.body.append(s)
 })().catch(e=>{document.getElementById('load').textContent='載入失敗：'+e.message+'（請用網頁伺服器開啟，不能直接雙擊檔案）'})
 </script></html>
