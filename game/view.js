@@ -42,4 +42,14 @@ function draw(p,c,stroke=false){m.beginPath();p.forEach(([x,y])=>m.lineTo(mx(x),
 m.fillStyle='#e5ede7';m.fillRect(0,0,456,310);D.boundary.forEach(p=>draw(p,'#b3ca9c'));D.paths.forEach(p=>draw(p,'#fcfcf1',true));D.water.forEach(([e,...h])=>{draw(e,'#529ea6');h.forEach(p=>draw(p,'#b3ca9c'))});D.collision.forEach(g=>draw(g.p,'#71877c'));
 // 路跑：右上「地圖」按鈕打開放大的俯瞰地圖（有路線和自己的位置），點地圖關閉
 {const b=document.createElement('button');b.id='mapbtn';b.textContent='地圖';document.body.append(b);b.onclick=()=>document.body.classList.add('bigmap')}
-map.onclick=e=>{if(runMode)return document.body.classList.remove('bigmap');let b=map.getBoundingClientRect();jumpTo(((e.clientX-b.left)*456/b.width-228)/.25+160,(155-(e.clientY-b.top)*310/b.height)/.25+44)};
+for(const {center:[x,y]} of D.youBike?.stations||[]){
+ m.fillStyle='#ffbd12';m.strokeStyle='#fff';m.lineWidth=1.6;m.beginPath();m.arc(mx(x),my(y),7,0,Math.PI*2);m.fill();m.stroke();
+ m.font='bold 11px Arial';m.textAlign='center';m.fillStyle='#173c33';m.fillText('U',mx(x),my(y)+4);
+}
+map.onclick=e=>{if(runMode)return document.body.classList.remove('bigmap');let b=map.getBoundingClientRect();
+ for(const {center:[x,y],name} of D.youBike?.stations||[]){
+  if(Math.hypot((e.clientX-b.left)*456/b.width-mx(x),(e.clientY-b.top)*310/b.height-my(y))<9){
+   document.body.classList.remove('bigmap');go(D.signs.findIndex(s=>s[0]==='YouBike｜'+name));return;
+  }
+ }
+ jumpTo(((e.clientX-b.left)*456/b.width-228)/.25+160,(155-(e.clientY-b.top)*310/b.height)/.25+44)};

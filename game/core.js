@@ -23,7 +23,24 @@ function modelMesh(buf,m,palette,hide,recolor={}){  // recolor：把某些顏色
 const loadBin=m=>fetch('../data/models/'+m.file+'?v='+m.hash).then(r=>{if(!r.ok)throw Error(m.file+' '+r.status);return r.arrayBuffer()});
 // 有 passage（一樓挖空的穿堂版）的建築固定用穿堂版
 for(const e of window.MODELS.models){const p=e.passage&&e.passage.hash!==e.mesh.hash?e.passage:null;
- loadBin(p||e.mesh).then(b=>{const o=p?modelMesh(b,p,p.palette||e.palette,[]):modelMesh(b,e.mesh,e.palette,e.hide,e.recolor);o.name=e.group;campusMeshes.set(e.model,o)}).catch(err=>console.error('模型載入失敗',e.model,err))}
+ loadBin(p||e.mesh).then(b=>{const o=p?modelMesh(b,p,p.palette||e.palette,[]):modelMesh(b,e.mesh,e.palette,e.hide,e.recolor);o.name=e.group;o.position.y=D.terrainFit?.[e.model]??0;campusMeshes.set(e.model,o)}).catch(err=>console.error('模型載入失敗',e.model,err))}
+// YouBike components share meshes across the three sites.
+if(D.youBike)for(const [key,faces] of Object.entries(D.youBike.parts)){
+ const items=D.youBike.stations.flatMap(st=>st.items).filter(item=>item[0]===key);
+ const v=[],rgb=[];
+ for(const [hex,...points] of faces){
+  const col=color(hex);
+  for(let j=1;j<points.length-1;j++)for(const [x,y,z] of [points[0],points[j],points[j+1]]){
+   v.push(x,z,-y);rgb.push(col.r,col.g,col.b);
+  }
+ }
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.Float32BufferAttribute(v,3));
+ geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.computeVertexNormals();
+ const inst=new T.InstancedMesh(geo,mix,items.length);inst.name='YouBike '+key;
+ items.forEach(([,x,y,z,a],j)=>{const m=new T.Matrix4().makeRotationY(a);m.setPosition(x,z,-y);inst.setMatrixAt(j,m)});
+ inst.receiveShadow=true;inst.frustumCulled=false;S.add(inst);
+}
 for(const g of D.groups){
  const pos=[],rgb=[];
  for(let [c,...p] of g.f){let col=color(c);for(let k=1;k<p.length-1;k++)for(let [x,y,z] of [p[0],p[k],p[k+1]]){pos.push(x,z,-y);rgb.push(col.r,col.g,col.b)}}
@@ -32,7 +49,32 @@ for(const g of D.groups){
 }
 const buildings=D.groups.filter(g=>g.id);
 const Gd=D.dem;function ground(x,y){
- const terrain=terrainHeight(x,y), deck=D.hakkaDeck;
+ const terrain=terrainHeight(x,y), deck=D.hakkaDeck, lifts=D.terrainFit||{};
+ const plaza=lifts['male-dorm11']||0, guest=lifts['osm-202805967']||0, dorm9=lifts['osm-202805783']||0, xi=lifts['osm-202805969']||0;
+ if(D.dorm11Court && x>=274 && x<=301.86 && y>=-258.15 && y<=-235.65){
+  const t=-239.2-y, h=terrainHeight(x,-239.2)+.065;
+  if(t<=0)return terrain+.065;
+  if(t>=11.8)return (26.025+plaza);
+  if(x<284||x>296)return h+((26.025+plaza)-h)*t/11.8;
+  return t<9.4?h+((25.275+plaza)-h)*t/9.4:25.4+plaza+.125*Math.floor((t-9.4)/.4);
+ }
+ if(D.dorm9Steps && y>=263.75 && y<270.48 && Math.abs(x-368.96+.23*(270.59-y))<=.84)
+  return Math.max(terrain,16.81+dorm9-(270.59-y)*.155);
+ if(D.dorm9Steps && x>=367.8 && x<370.58 && Math.abs(y-274)<3.52)
+  return Math.max(terrain,16.8+dorm9-.155*Math.max(0,Math.ceil((369.75-x)/.325)));
+ if(D.guestSteps&&x>294&&x<304&&y>297&&y<304){
+  const a=-.784*Math.PI/180, dx=x-299.255,dy=y-307.46,i=dx*Math.cos(a)+dy*Math.sin(a),j=4.3+dy*Math.cos(a)-dx*Math.sin(a);
+  if(Math.abs(i)<4.53 && j>=-5.54 && j<=0)return Math.max(terrain,19.78+guest-.156*Math.max(0,Math.ceil((-2.7-j)/.399)));
+ }
+ if(D.xiArcade&&x>=222.6&&x<=264.9&&y>=279.4&&y<=325.08){
+   if(x>=225&&x<=263.52&&y<282.55)return Math.max(terrain,19.97+xi+.19*(y-279.4)/3.15);
+   if(x>263.52&&y>=282.5&&y<=315)return Math.max(terrain,19.85+xi+.31*(264.9-x)/1.38);
+   if((x>=225&&x<=263.52&&y>=282.55&&y<315)||(x<=257&&y>=297.53))return 20.16+xi;
+ }
+ if(x>=231&&x<=264&&y>=337&&y<356)for(const [a,b,c,d,j,k,z,l,r] of D.xiPlatforms||[]){
+   if(x<a||x>d||y<j||y>k)continue;
+   return Math.max(terrain,x<b?l+(z-l)*(x-a)/(b-a):x>c?z+(r-z)*(x-c)/(d-c):z);
+ }
  if(!deck || Math.abs(x-deck[0])>30 || Math.abs(y-deck[1])>23)return terrain;
  const [cx,cy,top,u,v]=deck, dx=x-cx,dy=y-cy, i=dx*u+dy*v,j=dy*u-dx*v;
  if(i<49.2||j>19.5||j< -20.9)return terrain;

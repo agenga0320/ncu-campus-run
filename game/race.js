@@ -13,7 +13,7 @@ arch.visible=false;S.add(arch);
 let rk=0,stamps=0,away=false,done=false,t0=0,lap=1,paused=false;
 // 印章依序：第一次過正門 → 游泳池 → 第二次過正門；回到終點時集滿 3 個才完賽
 const CK=[[417,-52,'正門'],[-247,205,'游泳池'],[417,-52,'正門']];  // 正門的章在門外圓環南端
-function startRun(intro=false){let [x,y,ux,uy]=at(-16.5);X=x;Y=y;yaw=Math.atan2(ux,uy);pitch=.12;rk=0;stamps=0;lap=1;$('lap').textContent='1/2';away=done=false;t0=performance.now();resetNpcs();document.querySelectorAll('#cloth div').forEach(e=>e.classList.remove('got'));if(intro)cutStart();else{NPCS.forEach(n=>n.s+=n.v*5);toast('綁鞋帶慢了 5 秒，大家已經出發了！')}}
+function startRun(intro=false){let [x,y,ux,uy]=at(-16.5);X=x;Y=y;yaw=Math.atan2(ux,uy);face=Math.PI-yaw;pitch=.12;rk=0;stamps=0;lap=1;$('lap').textContent='1/2';away=done=false;t0=performance.now();resetNpcs();document.querySelectorAll('#cloth div').forEach(e=>e.classList.remove('got'));if(intro)cutStart();else{NPCS.forEach(n=>n.s+=n.v*5);toast('綁鞋帶慢了 5 秒，大家已經出發了！')}}
 // 右下角小範圍地圖：黑底、道路白色、路線黃色，以玩家為中心、前進方向朝上，約 90 m 半徑
 const rc=$('radar').getContext('2d');
 function radar(){const k=1.2;rc.setTransform(1,0,0,1,0,0);rc.fillStyle='#000';rc.fillRect(0,0,220,220);rc.translate(110,110);rc.rotate(-yaw);rc.scale(k,-k);rc.translate(-X,-Y);rc.lineCap=rc.lineJoin='round';

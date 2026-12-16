@@ -88,7 +88,7 @@ function awardStart(rank){let {cx,cy,fx,fy,sx,sy}=AWD,  // 頒獎台（往跑道
   {who:'我',t:'如果被人懷疑⋯⋯我該怎麼辦呢？',me:1,cam:onMe,pose:pose('meWorry')}];
  L.forEach(c=>c.me=1);  // 不套用開場主持人的手勢
  cutStart(L,()=>{S.remove(award);award=null;out:for(let r=1;r<20;r+=.5)for(let k=0;k<24;k++){let a=X+r*Math.cos(k*.262),b=Y+r*Math.sin(k*.262);if(legal(a,b)){X=a;Y=b;break out}}  /* 站在頒獎台上會卡住，移到旁邊空地 */toast($('donet').innerText.replace(/\n/g,'　'))})}  // 頒獎完不結束遊戲，可以繼續自由走動
-// 推了體保生：他停下來轉身罵人 → 一拳揍過來（碰！）→ 主角倒地 → 遊戲結束，只能回首頁
+// 推了體保生：他停下來轉身罵人 → 一拳揍過來（碰！）→ 主角倒地休息 15 秒 → 爬起來繼續跑
 let ko=null;
 function koStart(n){if(ko)return;let f=figure('0b7285','f4f4f0','d9a87e','111111');f.g.visible=true;TAGM.forEach(m=>{let t=new T.Mesh(tagGeo,tagMat);t.applyMatrix4(m);f.g.add(t)});
  ko={n,f,t:0,hit:false};hype=0;keys={};padFwd=false;$('fwdbtn').classList.remove('on');if(document.pointerLockElement)document.exitPointerLock();
@@ -101,5 +101,6 @@ function koTick(dt){let k=ko,t=(k.t+=dt),n=k.n,f=k.f,g=ground(n.x,n.y),dx=X-n.x,
  let fall=Math.max(0,Math.min(1,(t-3.1)/.6));runner.rotation.set(-1.45*fall,Math.PI-Math.atan2(-dx,-dy),0,'YXZ');runner.position.set(X,ground(X,Y)+.25*fall,-Y);swing(me,0,0);
  let mx=(X+n.x)/2,my=(Y+n.y)/2,d=Math.hypot(dx,dy)||1,px=-dy/d,py=dx/d,shake=t>3.05&&t<3.5?(Math.random()-.5)*.25:0;
  C.position.set(mx+px*5.5+shake,ground(mx,my)+2.1+shake,-(my+py*5.5));C.lookAt(mx,ground(mx,my)+1+.4*(1-fall),-my);
- if(t>=5.2&&!document.body.classList.contains('kodone')){document.body.classList.add('kodone')}}
+ if(t>=3.6){document.body.classList.add('resting');let r=Math.ceil(18.6-t);$('sub').style.display='';$('who').textContent='';$('line').textContent=`被體保生打了一拳⋯⋯休息中 ${r} 秒`}  // 倒地休息 15 秒後爬起來繼續跑，不結束遊戲
+ if(t>=18.6){S.remove(f.g);ko=null;document.body.classList.remove('cut','ko','banging','kodone','resting');toast('休息完了，繼續跑！')}}
 $('kob').onclick=()=>menu(true);
