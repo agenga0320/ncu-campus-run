@@ -24,9 +24,9 @@ const loadBin=m=>fetch('../data/models/'+m.file+'?v='+m.hash).then(r=>{if(!r.ok)
 // 有 passage（一樓挖空的穿堂版）的建築固定用穿堂版
 for(const e of window.MODELS.models){const p=e.passage&&e.passage.hash!==e.mesh.hash?e.passage:null;
  loadBin(p||e.mesh).then(b=>{const o=p?modelMesh(b,p,p.palette||e.palette,[]):modelMesh(b,e.mesh,e.palette,e.hide,e.recolor);o.name=e.group;o.position.y=D.terrainFit?.[e.model]??0;campusMeshes.set(e.model,o)}).catch(err=>console.error('模型載入失敗',e.model,err))}
-// YouBike components share meshes across the three sites.
-if(D.youBike)for(const [key,faces] of Object.entries(D.youBike.parts)){
- const items=D.youBike.stations.flatMap(st=>st.items).filter(item=>item[0]===key);
+// YouBike and oloo components share meshes across their sites.
+for(const G of [D.youBike,D.oloo])if(G?.parts)for(const [key,faces] of Object.entries(G.parts)){
+ const items=G.stations.flatMap(st=>st.items).filter(item=>item[0]===key);
  const v=[],rgb=[];
  for(const [hex,...points] of faces){
   const col=color(hex);
@@ -37,13 +37,13 @@ if(D.youBike)for(const [key,faces] of Object.entries(D.youBike.parts)){
  const geo=new T.BufferGeometry();
  geo.setAttribute('position',new T.Float32BufferAttribute(v,3));
  geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.computeVertexNormals();
- const inst=new T.InstancedMesh(geo,mix,items.length);inst.name='YouBike '+key;
+ const inst=new T.InstancedMesh(geo,mix,items.length);inst.name=(G===D.oloo?'oloo ':'YouBike ')+key;
  items.forEach(([,x,y,z,a],j)=>{const m=new T.Matrix4().makeRotationY(a);m.setPosition(x,z,-y);inst.setMatrixAt(j,m)});
  inst.receiveShadow=true;inst.frustumCulled=false;S.add(inst);
 }
 // Textured terrain and fixtures share a glTF with the Blender version. Retain
 // the terrain triangles for collision/height queries and as an offline fallback.
-const siteKinds=new Set(['01','02','02b','05','06','10','11','12','14','29','43','44']);
+const siteKinds=new Set(['01','02','02b','05','06','10','11','12','14','22','29','33','40','43','44','46']);
 
 function installCampusSurfaces(root){
 
@@ -58,16 +58,61 @@ function installCampusSurfaces(root){
  const af=Math.min(8,R.capabilities.getMaxAnisotropy());
  root.traverse(o=>{if(!o.isMesh)return;
   const m=o.material,tag=m.name.replace('NCU-Site-','');
+  if(m.transparent){m.depthWrite=false;m.alphaTest=.009}
   if(m.map){m.map.anisotropy=af;m.map.needsUpdate=true}
   if(m.metalness===1){m.envMap=env;m.envMapIntensity=.85}
+  if(o.name==='GEO-Site-turtleWater__plain'){
+   // Isolate the pool from the many other meshes using the same plain material.
+   const pond=o.material=m.clone(),clock={value:0};
+   pond.roughness=.27;
+   pond.customProgramCacheKey=()=> 'ncu-pond-1';
+   pond.onBeforeCompile=shader=>{
+    shader.uniforms.pondTime=clock;
+    shader.vertexShader='varying vec3 pondWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npondWorld=position;');
+    shader.fragmentShader=`varying vec3 pondWorld; uniform float pondTime;
+     float ncuHash(vec2 p){
+      vec3 a=fract(p.xyx*vec3(.1031,.11369,.13787));
+      a+=dot(a,a.yzx+19.19);
+      return fract((a.x+a.y)*a.z);
+     }
+     float ncuRipple(vec2 p){
+      vec2 i=floor(p),u=fract(p);
+      u=u*u*(3.-2.*u);
+      return mix(mix(ncuHash(i),ncuHash(i+vec2(1,0)),u.x),mix(ncuHash(i+vec2(0,1)),ncuHash(i+vec2(1,1)),u.x),u.y);
+     }
+     `+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+     vec2 p=pondWorld.xz-vec2(332.84,-279.84);
+     float t=pondTime;
+     float d=length(vec2(max(0.,abs(p.x)-7.9),p.y-.033*p.x));
+     float r=min(length(p-vec2(7.92,.26)),length(p+vec2(7.95,.26)));
+     vec2 flow=vec2(.34*t,-.57*t);
+     float h=ncuRipple(p*vec2(4.,18.)+flow);
+     h+=.56*ncuRipple(p*vec2(9.,37.)-flow*1.44);
+     h+=.22*ncuRipple(p*vec2(1.63,6.4)+flow*.6)-.89;
+     h+=.047*sin(24.*r-1.7*t);
+     vec3 v=normalize(cameraPosition-pondWorld);
+     float f=pow(max(1.-abs(v.y),0.),3.);
+     float glow=smoothstep(.45,.80,h)*.36;
+     float shade=ncuRipple(vec2(p.y*.59+p.x*.24+h*.44,p.x*.082+.21*h));
+     vec3 sky=mix(vec3(.068,.137,.065),vec3(.52,.665,.76),smoothstep(.16,.95,shade+h*.53));
+     vec3 base=mix(vec3(.074,.12,.036),vec3(.226,.286,.11),.38+.27*h+.19*cos(p.x*.43+p.y*.51));
+     base*=.54+.47*smoothstep(.88,2.39,r);
+     base*=1.-.30*smoothstep(7.,7.61,d);
+     diffuseColor.rgb=mix(base,sky,f*.42+.065)+glow*(.12+.39*f);
+    `);
+   };
+   o.onBeforeRender=()=>{clock.value=performance.now()*.001};
+  }
+
+
   o.receiveShadow=true;
-  o.castShadow=/walls|art-|diamond|courts|athletics|timber/.test(o.name)&&!['rubber','plain','meadow','dust'].includes(tag);
+  o.castShadow=/turtleGarden|turtleRocks|turtleCoping|walls|court11|art-|diamond|courts|athletics|timber/.test(o.name)&&!['rubber','plain','meadow','dust'].includes(tag);
   if(['asphalt','side','wall','lawn','meadow','promenade','pavers','clay','granite','stone'].includes(tag)){
    m.onBeforeCompile=shader=>{shader.vertexShader='varying vec3 sitePosition;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nsitePosition=position;');
     shader.fragmentShader='varying vec3 sitePosition;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
      vec3 p=sitePosition;
      float patina=sin(p.x*.59+sin(p.z*.34))*cos(p.z*.61-p.y*.22)+.55*sin(p.z*.84+p.x*1.27)*sin(p.x*.41+p.y*1.4);
-     diffuseColor.rgb*=1.+patina*.061;
+     diffuseColor.rgb*=1.+patina*.029;
     `)}
   }
  });
@@ -77,8 +122,9 @@ for(const source of D.groups){
  const kind=source.n.split(' ')[0];
  let g=source;
  if(window.siteGLTF && siteKinds.has(kind)){
-  if(kind!=='01')continue;
-  g={...source,f:[]}; // flowers in the canal banks
+  if(kind==='40'&&D.dorm11Forecourt)continue;
+  if(!['01','22','33','40','46'].includes(kind))continue;
+  g={...source,f:[]}; // keep separate trees, planters and columns
  }
 
  const pos=[],rgb=[];
@@ -90,34 +136,65 @@ if(window.siteGLTF)installCampusSurfaces(window.siteGLTF.scene);
 const buildings=D.groups.filter(g=>g.id);
 // The DEM is below road paving, the athletics track, and the wooden lake bridges.
 // Interpolate the actual walking surface, without treating walls or overhead spans as floors.
-const floorBins = new Map();
-function indexWalkingSurfaces(){
- for(const group of D.groups){
-  const kind=group.n.split(' ')[0];
-  if(!['01','02','02b','22','29','46'].includes(kind))continue;
-  for(const [color,a,...others] of group.f){
-   if(kind==='01'&&!['639c92','fffae1','5483a4','e7efed','a4a497','7eac68'].includes(color))continue;
-   if(kind==='46'&&color==='8F8273')continue;
-   if(kind==='22'&&!['C6BBAB','BEB5A7'].includes(color))continue;
-   for(let i=1;i<others.length;i++){
-    const b=others[i-1],c=others[i],u=b[0]-a[0],v=b[1]-a[1],s=c[0]-a[0],t=c[1]-a[1],det=u*t-v*s;
-    if(Math.abs(det)<1e-8)continue;
+const floorBins = new Map(), cutFloors = new Map();
+function indexFloorTriangle(a,b,c,bins=floorBins){
+    const u=b[0]-a[0],v=b[1]-a[1],s=c[0]-a[0],t=c[1]-a[1],det=u*t-v*s;
+    if(Math.abs(det)<1e-8)return;
     const tri=[a,t/det,-s/det,-v/det,u/det,b[2]-a[2],c[2]-a[2]];
     const lastX=Math.floor(Math.max(a[0],b[0],c[0])/8),lastY=Math.floor(Math.max(a[1],b[1],c[1])/8);
     for(let ix=Math.floor(Math.min(a[0],b[0],c[0])/8);ix<=lastX;ix++)
      for(let iy=Math.floor(Math.min(a[1],b[1],c[1])/8);iy<=lastY;iy++){
       const key=ix+10000*iy;
-      if(!floorBins.has(key))floorBins.set(key,[]);
-      floorBins.get(key).push(tri);
+      if(!bins.has(key))bins.set(key,[]);
+      bins.get(key).push(tri);
      }
+}
+function indexWalkingSurfaces(){
+ // Treads and the sloping landing share vertices with the 3MF model.
+ for(const [a,b,c,d] of D.dorm9B1?.walk||[]){
+  indexFloorTriangle(a,b,c);indexFloorTriangle(a,c,d);
+ }
+ if(window.campusSurfaces)for(const obj of window.campusSurfaces.children){
+  if(!obj.isMesh||!/^GEO-Site-(paving|athletics|courts|diamond)__/.test(obj.name))continue;
+  const a=obj.geometry.attributes.position.array;
+  for(let i=0;i<a.length;i+=9){
+   const points=[];
+   for(let j=i;j<i+9;j+=3)points.push([a[j],-a[j+2],a[j+1]]);
+   if(points.every(([x,y,z])=>Math.abs(z-terrainHeight(x,y))<.164))indexFloorTriangle(...points);
+  }
+ }
+ for(const group of D.groups){
+  const kind=group.n.split(' ')[0];
+  if(kind==='40'&&group.walkCount){
+   // The lower shops and their stairs replace the original grass surface.
+   for(const [,a,...rest] of group.f.slice(0,group.walkCount)){
+    for(let i=1;i<rest.length;i++)indexFloorTriangle(a,rest[i-1],rest[i],cutFloors);
+   }
+   continue;
+  }
+  if(!['01','02','02b','22','29','46','64'].includes(kind))continue;
+  if(window.campusSurfaces&&['02','29'].includes(kind))continue;
+  for(const [color,a,...others] of group.f){
+   if(kind==='01'&&!['639c92','fffae1','5483a4','e7efed','a4a497','7eac68'].includes(color))continue;
+   if(kind==='46'&&color==='8F8273')continue;
+   if(kind==='22'&&!['C6BBAB','BEB5A7'].includes(color))continue;
+   for(let i=1;i<others.length;i++){
+    indexFloorTriangle(a,others[i-1],others[i]);
    }
   }
  }
 }
+const Gd=D.dem;
 indexWalkingSurfaces();
 function walkingHeight(x,y){
- let h=terrainHeight(x,y);
- const tris=floorBins.get(Math.floor(x/8)+10000*Math.floor(y/8));
+ const key=Math.floor(x/8)+10000*Math.floor(y/8);
+ if(cutFloors.has(key)){
+  const z=sampleFloor(x,y,cutFloors.get(key),-Infinity);
+  if(Number.isFinite(z))return z;
+ }
+ return sampleFloor(x,y,floorBins.get(key),terrainHeight(x,y));
+}
+function sampleFloor(x,y,tris,h){
  if(tris)for(const [a,u,v,s,t,dz,ez] of tris){
   const dx=x-a[0],dy=y-a[1],b=u*dx+v*dy,c=s*dx+t*dy;
   if(b>=-1e-7&&c>=-1e-7&&b+c<=1.0000001)h=Math.max(h,a[2]+b*dz+c*ez);
@@ -126,15 +203,17 @@ function walkingHeight(x,y){
 }
 
 
-const Gd=D.dem;function ground(x,y){
+function ground(x,y){
  const terrain=walkingHeight(x,y), deck=D.hakkaDeck, lifts=D.terrainFit||{};
- const plaza=lifts['male-dorm11']||0, guest=lifts['osm-202805967']||0, dorm9=lifts['osm-202805783']||0, xi=(lifts['osm-202805969']||0)+(D.xiDeckOffset||0);
- if(D.dorm11Court && x>=274 && x<=301.86 && y>=-258.15 && y<=-235.65){
-  const t=-239.2-y, h=terrainHeight(x,-239.2)+.065;
-  if(t<=0)return terrain+.065;
-  if(t>=11.8)return (26.025+plaza);
-  if(x<284||x>296)return h+((26.025+plaza)-h)*t/11.8;
-  return t<9.4?h+((25.275+plaza)-h)*t/9.4:25.4+plaza+.125*Math.floor((t-9.4)/.4);
+ const guest=lifts['osm-202805967']||0, xi=(lifts['osm-202805969']||0)+(D.xiDeckOffset||0);
+ if(D.judeDeck && x>=372.45 && x<399.1 && y>=-163 && y<=-135.3){
+  const {height,landings}=D.judeDeck;
+  if(landings.some(p=>inside(x,y,p)))return Math.max(terrain,height);
+  if(x>=372.48 && x<=376.38 && y>=-145.39 && y<=-140.06)
+   return Math.max(terrain,height-.152*Math.max(0,11-Math.floor((x-372.48)/.325)));
+  const [left,right,base,steps,rise,run]=D.judeDeck.southStair;
+  if(x>=left && x<=right && y>=base && y<=base+steps*run)
+   return Math.max(terrain,height-rise*Math.max(0,steps-1-Math.floor((y-base)/run)));
  }
  if(D.dorm13Deck && x>=406.86 && x<442 && y>-158 && y<-120){
   // The west door is on the uphill plaza. The north entry spans the slope below.
@@ -165,13 +244,16 @@ const Gd=D.dem;function ground(x,y){
   }
   return walk;
  }
- if(D.dorm9Steps && y>=263.75 && y<270.48 && Math.abs(x-368.96+.23*(270.59-y))<=.84)
-  return Math.max(terrain,16.81+dorm9-(270.59-y)*.155);
- if(D.dorm9Steps && x>=367.8 && x<370.58 && Math.abs(y-274)<3.52)
-  return Math.max(terrain,16.8+dorm9-.155*Math.max(0,Math.ceil((369.75-x)/.325)));
- if(D.guestSteps&&x>294&&x<304&&y>297&&y<304){
+ if(D.guestSteps&&x>293&&x<321&&y>296&&y<304){
   const a=-.784*Math.PI/180, dx=x-299.255,dy=y-307.46,i=dx*Math.cos(a)+dy*Math.sin(a),j=4.3+dy*Math.cos(a)-dx*Math.sin(a);
-  if(Math.abs(i)<4.53 && j>=-5.54 && j<=0)return Math.max(terrain,19.78+guest-.156*Math.max(0,Math.ceil((-2.7-j)/.399)));
+  const base=18.56+guest;
+  if(D.guestCloud && j>=-5.57 && j<=0 && i>=4.4){
+   if(i<7.09 && j>=-3.71)return base+1.22;
+   if(i>=18.6 && i<=20.73)return base+.652;
+   if(i>=7.08 && i<18.6 && j>=-3.36)return base+1.22-.569*(i-7.08)/11.52;
+   if(i>=9.74 && i<18.6 && j< -3.32)return Math.max(terrain,base+.066+.587*(i-9.74)/8.86);
+  }
+  if(Math.abs(i)<5.39 && j>=-5.54 && j<=0)return Math.max(terrain,base+1.22-.156*Math.max(0,Math.ceil((-2.7-j)/.399)));
  }
  if(D.xiArcade&&x>=222.6&&x<=264.9&&y>=279.4&&y<=325.08){
    if(D.xiFooting){

@@ -13,7 +13,7 @@
 #   東 = x + q.x·cosθ - q.y·sinθ + shift[0]；北 = y + q.x·sinθ + q.y·cosθ + shift[1]；高 = z0 + q.z - base·scale
 #   three.js 座標存成 (東, 高, -北)。placement = [x, y, z0, θ(度), scale(m/mm), base(mm)]
 #   models.json 裡有 floor（公尺）的建築：離底部 floor 以下的頂點壓到 floor，一樓變成可以穿過的穿堂。
-import base64, hashlib, json, math, os, re, sys, zipfile
+import base64, hashlib, json, math, os, re, subprocess, sys, zipfile
 from pathlib import Path
 import numpy as np
 
@@ -127,6 +127,7 @@ def check(L):
 def sync(L):
     known = {e['model']: e for e in L['models']}
     changed = 0
+    updated = set()
     for d in sorted(SRC.glob('ncu-*/appearance.3mf')):
         name = d.parent.name[4:]
         if name in L.get('removed', []): continue  # 從遊戲刪掉的建築，不要再自動加回來
@@ -145,6 +146,7 @@ def sync(L):
         xyz, idx, col, pal = convert(e)
         e['mesh'] = write_bin(name + '.bin', xyz, idx, col); e['palette'] = pal; e['sha256'] = h
         if e.get('floor'): e['mesh']['floor'] = e['floor']
+        updated.add(name)
         changed += 1; print('更新', name)
     # 通道版：ncu-<模型>/passage.3mf（挖開一樓的版本），用同一組 placement 換算
     for e in L['models']:
@@ -152,9 +154,26 @@ def sync(L):
         if 'placement' in e and p.exists() and sha(p) != e.get('passage', {}).get('sha256'):
             v, idx, col, pal = read3mf(p)
             e['passage'] = {**write_bin(e['model'] + '.passage.bin', place(v, e['placement'], e.get('shift', (0, 0))), idx, col), 'palette': pal, 'sha256': sha(p)}
+            updated.add(e['model'])
             changed += 1; print('更新通道版', e['model'])
     save_json(LIST, L, compact=False)
     print('同步完成，更新', changed, '個')
+    # The binary update is already saved. Keep --check a pure model comparison.
+    if updated:
+        check_surroundings(sorted(updated))
+
+
+def check_surroundings(keys):
+    print('開始檢查建築周邊，仍須到漫遊版核對實景與行走動線。', flush=True)
+    try:
+        result = subprocess.run(['node', 'tools/check_surroundings.cjs', *keys], cwd=ROOT)
+    except OSError as error:
+        print('周邊檢查未執行，請確認 Node.js 安裝狀態。', error, file=sys.stderr)
+        return
+    if result.returncode:
+        print('周邊尚未確認，請處理上述項目後重新執行 node tools/check_surroundings.cjs',
+              *keys, file=sys.stderr)
+
 
 if __name__ == '__main__':
     os.chdir(ROOT)

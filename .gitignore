@@ -25,3 +25,6 @@
 !/pipeline/tb3d.json
 !/pipeline/lawn_mask.png
 __pycache__/
+
+!/pipeline/site/
+/pipeline/site/tiles/

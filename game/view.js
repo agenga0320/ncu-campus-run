@@ -46,10 +46,19 @@ for(const {center:[x,y]} of D.youBike?.stations||[]){
  m.fillStyle='#ffbd12';m.strokeStyle='#fff';m.lineWidth=1.6;m.beginPath();m.arc(mx(x),my(y),7,0,Math.PI*2);m.fill();m.stroke();
  m.font='bold 11px Arial';m.textAlign='center';m.fillStyle='#173c33';m.fillText('U',mx(x),my(y)+4);
 }
+for(const {center:[x,y]} of D.oloo?.stations||[]){
+ m.fillStyle='#1d9e8f';m.strokeStyle='#fff';m.lineWidth=1.6;m.beginPath();m.arc(mx(x),my(y),6,0,Math.PI*2);m.fill();m.stroke();
+ m.font='bold 10px Arial';m.textAlign='center';m.fillStyle='#fff';m.fillText('o',mx(x),my(y)+3);
+}
 map.onclick=e=>{if(runMode)return document.body.classList.remove('bigmap');let b=map.getBoundingClientRect();
  for(const {center:[x,y],name} of D.youBike?.stations||[]){
   if(Math.hypot((e.clientX-b.left)*456/b.width-mx(x),(e.clientY-b.top)*310/b.height-my(y))<9){
    document.body.classList.remove('bigmap');go(D.signs.findIndex(s=>s[0]==='YouBike｜'+name));return;
+  }
+ }
+ for(const {center:[x,y],name} of D.oloo?.stations||[]){
+  if(Math.hypot((e.clientX-b.left)*456/b.width-mx(x),(e.clientY-b.top)*310/b.height-my(y))<8){
+   document.body.classList.remove('bigmap');go(D.signs.findIndex(s=>s[0]==='oloo｜'+name));return;
   }
  }
  jumpTo(((e.clientX-b.left)*456/b.width-228)/.25+160,(155-(e.clientY-b.top)*310/b.height)/.25+44)};
