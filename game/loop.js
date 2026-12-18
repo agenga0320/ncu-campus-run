@@ -5,7 +5,7 @@ function frame(now){let dt=paused?0:Math.min(.08,(now-prev)/1000);prev=now;npcs(
 let f=Number(!!(keys.KeyW||keys.ArrowUp))-Number(!!(keys.KeyS||keys.ArrowDown)),s=Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft)),len;if(!f&&padFwd&&touchUI.matches)f=1;len=(paused||cut||ko)&&runMode?0:Math.hypot(f,s);
 const sprint=keys.Space||(touchUI.matches&&padRun),running=runMode&&len&&sprint;runner.visible=arch.visible=stations.visible=runMode&&!over;if(!runMode||over)$('guide').style.display='none';
 if(!over&&len){if($('place').value!=='')$('place').value='';let d=dt*(riding?3*(runMode?8:9):sprint?(runMode?8:9):4.5)*(hype>0?1.5:1)/len,dx=(Math.sin(yaw)*f+Math.cos(yaw)*s)*d,dy=(Math.cos(yaw)*f-Math.sin(yaw)*s)*d;
-const n=Math.ceil(Math.hypot(dx,dy)/.25);for(let i=0;i<n;i++){if(clear(X+dx/n,Y))X+=dx/n;if(clear(X,Y+dy/n))Y+=dy/n}steps+=dt*10}  // 分小步檢查碰撞，畫面卡頓時一步太大也不會穿過薄圍籬
+const n=Math.ceil(Math.hypot(dx,dy)/.25);for(let i=0;i<n;i++){if(hallStep(X+dx/n,Y))X+=dx/n;if(hallStep(X,Y+dy/n))Y+=dy/n}steps+=dt*10}  // 分小步檢查碰撞，畫面卡頓時一步太大也不會穿過薄圍籬
 ovLabels();
 // 鳥瞰時把近裁切面拉遠（高度的 1/4），深度精度才夠，道路和草地不會互相閃爍；回步行改回 0.08
 let nr=over?Math.max(1,ovDist()/12):.08;if(C.near!==nr){C.near=nr;C.updateProjectionMatrix()}

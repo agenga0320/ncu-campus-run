@@ -39,7 +39,7 @@ for(const G of [D.youBike,D.oloo])if(G?.parts)for(const [key,faces] of Object.en
  geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.computeVertexNormals();
  const inst=new T.InstancedMesh(geo,mix,items.length);inst.name=(G===D.oloo?'oloo ':'YouBike ')+key;
  items.forEach(([,x,y,z,a],j)=>{const m=new T.Matrix4().makeRotationY(a);m.setPosition(x,z,-y);inst.setMatrixAt(j,m)});
- inst.receiveShadow=true;inst.frustumCulled=false;S.add(inst);
+ inst.castShadow=G===D.oloo;inst.receiveShadow=true;inst.frustumCulled=false;S.add(inst);
 }
 // Textured terrain and fixtures share a glTF with the Blender version. Retain
 // the terrain triangles for collision/height queries and as an offline fallback.
@@ -151,7 +151,7 @@ function indexFloorTriangle(a,b,c,bins=floorBins){
 }
 function indexWalkingSurfaces(){
  // Treads and the sloping landing share vertices with the 3MF model.
- for(const [a,b,c,d] of D.dorm9B1?.walk||[]){
+ for(const [a,b,c,d] of [...(D.dorm9B1?.walk||[]),...(D.youYiDeck?.walk||[]),...(D.auditoriumDeck?.walk||[]),...(D.yirenDeck?.walk||[])]){
   indexFloorTriangle(a,b,c);indexFloorTriangle(a,c,d);
  }
  if(window.campusSurfaces)for(const obj of window.campusSurfaces.children){
@@ -203,7 +203,38 @@ function sampleFloor(x,y,tris,h){
 }
 
 
+// The hall has a walkable gallery above its ground-floor doors. Only a
+// continuous ascent from a stair foot transfers the player to the upper deck.
+const hallDeck=D.auditoriumDeck;
+let hallUpper=false;
+function hallLocal(x,y){
+ const dx=x-hallDeck.origin[0],dy=y-hallDeck.origin[1],c=Math.cos(hallDeck.angle),s=Math.sin(hallDeck.angle);
+ return [Math.abs(dx*c+dy*s),dy*c-dx*s];
+}
+function hallFlight(u,v){return v>3.54&&v<5.97&&u>4.015&&u<=10.63}
+function hallStep(x,y){
+ if(!clear(x,y))return false;
+ if(!hallDeck||x<360||x>385||y< -110||y> -69){hallUpper=false;return true}
+ const [u,v]=hallLocal(x,y);
+ if(hallFlight(u,v)){
+  if(!hallUpper&&u<10.36)return false;
+  hallUpper=true;return true;
+ }
+ if(hallUpper){
+  if(u>10.63&&v>3.54&&v<5.97){hallUpper=false;return true}
+  if(u>4.015||v<1.08+.051*u*u||v>7.69)return false;
+  if(u>3.33&&(v<3.91||v>5.57))return false;
+ }
+ return true;
+}
+function hallHeight(x,y){
+ const [u,v]=hallLocal(x,y);
+ const step=hallFlight(u,v)?Math.ceil((10.63-u)/hallDeck.run):hallDeck.steps;
+ return hallDeck.floor+Math.min(step,hallDeck.steps)*hallDeck.rise;
+}
+
 function ground(x,y){
+ if(hallUpper&&x===X&&y===Y&&x>360&&x<385&&y> -110&&y< -69)return hallHeight(x,y);
  const terrain=walkingHeight(x,y), deck=D.hakkaDeck, lifts=D.terrainFit||{};
  const guest=lifts['osm-202805967']||0, xi=(lifts['osm-202805969']||0)+(D.xiDeckOffset||0);
  if(D.judeDeck && x>=372.45 && x<399.1 && y>=-163 && y<=-135.3){
@@ -297,5 +328,5 @@ for(let g of buildings)for(let [c,x,y,z,w,l,h,a] of g.b)if(h===3.35){edge([x,y],
 function clear(x,y){for(let [a,b,u,v,l,r] of cells.get(idx(x,y))||[]){let t=Math.max(0,Math.min(1,((x-a)*u+(y-b)*v)/l));if((x-a-u*t)**2+(y-b-v*t)**2<r*r)return false}
  if(runMode)for(const [gx,gy] of D.guards||[])if((x-gx)**2+(y-gy)**2<.62*.62)return false;return true}  // 警衛只在路跑時出現，碰撞也只在路跑時算
 function inside(x,y,p){let f=false;for(let i=1;i<p.length;i++){let [a,b]=p[i-1],[u,v]=p[i];if((b>y)!=(v>y)&&x<(u-a)*(y-b)/(v-b)+a)f=!f}return f}
-function legal(x,y){return clear(x,y)&&D.boundary.some(p=>inside(x,y,p))&&!D.water.some(([e,...h])=>inside(x,y,e)&&!h.some(p=>inside(x,y,p)))&&!D.collision.some(g=>inside(x,y,g.p)&&!g.holes.some(p=>inside(x,y,p)))}
+function legal(x,y){return !(hallDeck&&x>360&&x<385&&y> -110&&y< -69&&hallFlight(...hallLocal(x,y)))&&clear(x,y)&&D.boundary.some(p=>inside(x,y,p))&&!D.water.some(([e,...h])=>inside(x,y,e)&&!h.some(p=>inside(x,y,p)))&&!D.collision.some(g=>inside(x,y,g.p)&&!g.holes.some(p=>inside(x,y,p)))}
 let OC=null,X,Y,yaw,pitch,over=false,keys={},drag=null,steps=0,runMode=false;
