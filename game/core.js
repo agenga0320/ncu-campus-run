@@ -151,7 +151,7 @@ function indexFloorTriangle(a,b,c,bins=floorBins){
 }
 function indexWalkingSurfaces(){
  // Treads and the sloping landing share vertices with the 3MF model.
- for(const [a,b,c,d] of [...(D.dorm9B1?.walk||[]),...(D.youYiDeck?.walk||[]),...(D.auditoriumDeck?.walk||[]),...(D.yirenDeck?.walk||[]),...(D.dorm5Steps?.walk||[])]){
+ for(const [a,b,c,d] of [...(D.dorm9B1?.walk||[]),...(D.youYiDeck?.walk||[]),...(D.auditoriumDeck?.walk||[]),...(D.yirenDeck?.walk||[]),...(D.dorm5Steps?.walk||[]),...(D.intlSteps?.walk||[])]){
   indexFloorTriangle(a,b,c);indexFloorTriangle(a,c,d);
  }
  if(window.campusSurfaces)for(const obj of window.campusSurfaces.children){
@@ -315,9 +315,7 @@ function ground(x,y){
 }
 function terrainHeight(x,y){let fx=(x-Gd.x0)/Gd.step,fy=(y-Gd.y0)/Gd.step,i=Math.min(Math.max(Math.floor(fx),0),Gd.nx-2),j=Math.min(Math.max(Math.floor(fy),0),Gd.ny-2);fx-=i;fy-=j;const h=(a,b)=>Gd.h[(j+b)*Gd.nx+i+a];return fx+fy<=1?h(0,0)+(h(1,0)-h(0,0))*fx+(h(0,1)-h(0,0))*fy:h(1,1)+(h(0,1)-h(1,1))*(1-fx)+(h(1,0)-h(1,1))*(1-fy)}
 for(let [i,[n,x,y,a,w,tx,ty,q,r,z=0,hide]] of D.signs.entries()){
- if(!hide)$('place').add(new Option(n,i));if(D.originalNames.includes(n)||n.startsWith('建築 '))continue;
- let cv=document.createElement('canvas');cv.width=1024;cv.height=100;let ctx=cv.getContext('2d');ctx.fillStyle='#20463f';ctx.fillRect(0,0,1024,100);ctx.fillStyle='#fffbe8';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 68px Microsoft JhengHei, sans-serif';ctx.fillText(n,512,52,970);
- let t=new T.CanvasTexture(cv);t.encoding=T.sRGBEncoding;let sign=new T.Mesh(new T.PlaneGeometry(w+.45,.54),new T.MeshBasicMaterial({map:t}));sign.position.set(x,3.53+z,-y);sign.rotation.y=a;S.add(sign)
+ if(!hide)$('place').add(new Option(n,i));  // 浮空的綠色館舍名牌已全部拿掉，只留選單
 }
 const cells=new Map(),idx=(x,y)=>Math.floor(x/8)+Math.floor(y/8)*10000;
 function add(x,y,o){let k=idx(x,y);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(o)}

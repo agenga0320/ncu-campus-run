@@ -469,6 +469,7 @@
     "3E4449",
     "52616A",
     "8F8E88",
+    "9DA3A7",
     "9E2F2A",
     "9F9D95",
     "A07C4F",
@@ -476,13 +477,13 @@
     "A9BFB6",
     "ABA9A1",
     "B4583A",
-    "B4B8B6",
     "B7C0C2",
     "C3C6C3",
     "C4BFB4",
-    "CFD1CD",
-    "E2E3DF",
+    "CDD5DA",
     "E4E4DE",
+    "E6E9EA",
+    "E9ECEC",
     "ECEBE6"
    ],
    "hide": [
@@ -491,10 +492,10 @@
    ],
    "mesh": {
     "file": "female-dorm14-front-study.bin",
-    "nv": 47969,
-    "nt": 96094,
+    "nv": 47961,
+    "nt": 96078,
     "big": false,
-    "hash": "abddfbeb4bcb"
+    "hash": "26ff2e54b4dc"
    },
    "placement": [
     236.05,
@@ -504,7 +505,7 @@
     0.41933333333333317,
     2.5
    ],
-   "sha256": "3a0b3cdb07a32ce71ff055642ddfad85e26bf466f837074e11eb5e4a54500a99"
+   "sha256": "0cb044e300c81b1bd00af579493efaa3d0c3d6e6b3acca2f37d17ac6e8eef5db"
   },
   {
    "group": "011 中大會館",
@@ -1686,25 +1687,24 @@
    "group": "033 男七舍",
    "model": "osm-268824430",
    "palette": [
-    "2C9A55",
-    "2F6DB5",
-    "33373A",
     "35444B",
     "3A4547",
     "3C4E55",
     "52616A",
+    "6A4A3A",
     "8F8E88",
     "9F9D95",
     "A8A296",
+    "A9845E",
     "ABA9A1",
-    "B03A32",
     "B8BBB8",
     "C3C6C3",
+    "C9A47C",
     "CFAF62",
     "DCDCD6",
     "E4E4DE",
-    "EDEDE6",
-    "F1F2EE"
+    "E57A2E",
+    "EDEDE6"
    ],
    "hide": [
     "52616A",
@@ -1718,13 +1718,13 @@
     0.39066666666666644,
     2.5
    ],
-   "sha256": "e63acbf2afd00fec1e194faaf98ab1ca44f7515c3e8e2b6cca3cdccccf94e0bb",
+   "sha256": "fb901053a76fca1f45199305c7d6eeb047ffe6bd1eb61394f9a444f9ef4d5e6b",
    "mesh": {
     "file": "osm-268824430.bin",
-    "nv": 7543,
-    "nt": 15090,
+    "nv": 8826,
+    "nt": 17656,
     "big": false,
-    "hash": "e9d5c7d0a587"
+    "hash": "7dcf8adb1933"
    }
   },
   {
@@ -1751,7 +1751,7 @@
     0.06333333333333334,
     2.5
    ],
-   "sha256": "96160ac4a536153b903176b030386777fd38edab01319cc9f5983eb8e185cd24",
+   "sha256": "98bd95b05b877f1d6b9f9c0f8087b2364355ed1c4b2914999d7f77ad92842dbb",
    "mesh": {
     "file": "osm-268824431.bin",
     "nv": 353,
@@ -1791,13 +1791,13 @@
     0.26666666666666666,
     2.5
    ],
-   "sha256": "e50019462e23349623d3b92b19a7be445489798a9c49c3d53b5a84df1e5d3ee2",
+   "sha256": "2fe82704313b603d743b99944d4d65369fa43a2a57cff0bbea12f6db57a825a4",
    "mesh": {
     "file": "osm-268824432.bin",
-    "nv": 5883,
-    "nt": 11762,
+    "nv": 6348,
+    "nt": 12692,
     "big": false,
-    "hash": "11e4b2270168"
+    "hash": "b7171973dfd7"
    }
   },
   {
@@ -2147,40 +2147,45 @@
    "model": "osm-268840856",
    "palette": [
     "35444B",
+    "4A4F52",
+    "4C2B2E",
     "52616A",
-    "6E4447",
     "7E9A5F",
     "8F8E88",
     "9F9D95",
+    "A3302C",
     "A8A296",
     "ABA9A1",
     "C3C6C3",
     "C9B48E",
+    "D3C08C",
     "D9CBA8",
     "DCDCD6",
+    "DDCD9C",
     "E2D8C2",
     "E4E4DE",
-    "ECEAE2"
+    "ECEAE2",
+    "EDEDE6"
    ],
    "hide": [
     "52616A",
     "B5BDA6"
    ],
    "placement": [
-    245.25,
-    -204.3,
-    25.77,
+    248.25,
+    -203.1995,
+    25.66,
     0,
-    0.6726666666666665,
+    0.7126666666666666,
     2.5
    ],
-   "sha256": "7da907502537eba28202aa76a959817d8eeda94e2833a4b7d6701482cb02c406",
+   "sha256": "950df7dac2af1a87eca465d3e9f6d0975582cdbbec5731fbb7c4f933179c5e79",
    "mesh": {
     "file": "osm-268840856.bin",
-    "nv": 13267,
-    "nt": 26542,
+    "nv": 16779,
+    "nt": 33562,
     "big": false,
-    "hash": "74dd4f7e1dd5"
+    "hash": "8919f6b73a3c"
    }
   },
   {
@@ -2191,17 +2196,21 @@
     "35444B",
     "4A4F52",
     "52616A",
+    "6F716E",
+    "6F8F86",
+    "8C8C87",
     "8F8E88",
     "9F9D95",
     "A33A30",
     "A3A69F",
+    "A4A49E",
     "A7C2C4",
     "A8A296",
     "ABA9A1",
     "C3C6C3",
-    "C8C7C0",
-    "DCDCD6",
-    "E4E4DE"
+    "CFAF62",
+    "E4E4DE",
+    "EDEDE6"
    ],
    "hide": [
     "52616A",
@@ -2215,13 +2224,13 @@
     0.29066666666666646,
     2.5
    ],
-   "sha256": "d62718cf0f2b1dbe18bcf1e87b2eb7c962f211668249d5dcb7720f3bc1891414",
+   "sha256": "9b43ed228b782fd36ef5591daefb4ef1af5d3e9b484a5c42b4d226cd58876f4d",
    "mesh": {
     "file": "osm-268840857.bin",
-    "nv": 9197,
-    "nt": 18390,
+    "nv": 5212,
+    "nt": 10448,
     "big": false,
-    "hash": "0a19c92fc81c"
+    "hash": "3eb8ad607e3d"
    }
   },
   {
@@ -2577,21 +2586,21 @@
     "9DA2A1",
     "A2A39C",
     "A39C90",
+    "A4A29A",
     "A9ADAB",
+    "AFADA5",
+    "B2B0A8",
+    "B3B0A8",
     "B5443D",
-    "B9B6AC",
+    "B7B5AD",
+    "BAB8B0",
     "BCCDD1",
     "BEB8AB",
     "BFB9AD",
-    "C7C4BA",
+    "C0BEB6",
     "C8C1B2",
-    "CDC9BF",
     "D6D3CA",
-    "D8D4C9",
-    "E3E0D7",
     "E6E6E0",
-    "ECEAE2",
-    "F0EEE7",
     "F3F1EB"
    ],
    "hide": [
@@ -2606,13 +2615,13 @@
     0.8773333333333333,
     2.5
    ],
-   "sha256": "db8a3ce560efb4c8c4f2246b9fc2920ebfc97ac9abf0da1bc71d84113f8eafec",
+   "sha256": "4e1a62bf8b8a15afdce1423c2d52b6f38bbd0dab64ed6508c45d9e435103bf08",
    "mesh": {
     "file": "yi-ren-hall.bin",
     "nv": 62293,
     "nt": 125950,
     "big": false,
-    "hash": "195938e9122b"
+    "hash": "f625c40a8e38"
    }
   },
   {
