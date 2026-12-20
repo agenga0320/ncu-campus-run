@@ -31,36 +31,48 @@ function at(s,r=MAIN){const {P,CL,LEN}=r;s=((s%LEN)+LEN)%LEN;let lo=0,hi=P.lengt
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,pick=a=>a[Math.floor(rnd()*a.length)];
 const SHIRTS=['d9262c','f2b705','2f9e44','7048e8','f76707','e8e8e8','ff8fab','66d9e8','1c7ed6','e64980','82c91e','343a40'],SHORTS=['1f2a36','2d3a4a','111111','f4f4f0','24364a','c92a2a','495057'],SKIN=['f0c9a4','e0b48e','c99a72','d9a87e','e8bd96'],HAIR=['2a1d17','1b1b1b','3b2a20','111111','6b4226'];
 const NPCS=[];for(let i=0;i<30;i++){let v,r=MAIN;if(i<6)v=8;else if(i<18)v=8.4+rnd()*1.2;else if(i<26)v=5+rnd()*2.6;else{v=5+rnd()*1.4;r=SHORT[i%2]}
- let sh=pick(SHIRTS);NPCS.push({cols:[sh,pick(SHORTS),pick(SKIN),pick(HAIR),'f4f4f0'].map(color),c:'#'+sh,v,r,off:0,s:0,ph:rnd()*6,x:0,y:0,stun:0})}
+ let sh=pick(SHIRTS);NPCS.push({cols:[sh,pick(SHORTS),pick(SKIN),pick(HAIR)],c:'#'+sh,v,r,off:0,s:0,ph:rnd()*6,x:0,y:0,stun:0})}
 for(let i=NPCS.length-1;i>0;i--){let j=Math.floor(rnd()*(i+1));[NPCS[i],NPCS[j]]=[NPCS[j],NPCS[i]]}  // 打散，起跑隊形裡快慢混在一起
 // 體保生 3 人：比最快的一般 NPC（9.6 m/s）還快，排在最前排；衣服前後印「體保生」
-['10.4','10.8','11.2'].forEach((v,i)=>NPCS.unshift({cols:['0b7285','f4f4f0',['c99a72','e0b48e','d9a87e'][i],'111111','f4f4f0'].map(color),c:'#0b7285',v:+v,r:MAIN,off:0,s:0,ph:i*2,x:0,y:0,stun:0,tag:1}));
-const tagTex=(()=>{let c=document.createElement('canvas');c.width=256;c.height=128;let g=c.getContext('2d');g.fillStyle='#fff';g.font='bold 72px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('體保生',128,68);let t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t})();
-const tags=new T.Group(),tagGeo=new T.PlaneGeometry(.4,.2),tagMat=new T.MeshBasicMaterial({map:tagTex,transparent:true}),TAGM=[new T.Matrix4().makeTranslation(0,1.25,.125),new T.Matrix4().makeRotationY(Math.PI).setPosition(0,1.25,-.125)];S.add(tags);
-NPCS.filter(n=>n.tag).forEach(n=>{n.labs=TAGM.map(()=>{let m=new T.Mesh(tagGeo,tagMat);m.matrixAutoUpdate=false;tags.add(m);return m})});
-// 繪製：所有 NPC 的方塊共用一個 InstancedMesh（一次繪製）；離玩家 120 m 外不畫。部位 [顏色槽,寬,高,深,x,y,z]，槽：0 上衣 1 短褲 2 皮膚 3 頭髮 4 鞋
-const BODY=[[0,.42,.56,.24,0,1.2,0],[1,.42,.22,.26,0,.88,0],[2,.24,.25,.24,0,1.63,0],[3,.26,.08,.26,0,1.77,0]],LEG=[[2,.14,.8,.14,0,-.4,0],[1,.16,.3,.16,0,-.12,0],[4,.16,.1,.28,0,-.82,.05]],ARM=[[2,.11,.62,.11,0,-.31,0],[0,.13,.2,.13,0,-.08,0]];
-const SLOTS=[...BODY,...LEG,...LEG,...ARM,...ARM].map(b=>b[0]),PER=SLOTS.length,boxM=([,w,h,d,x,y,z])=>new T.Matrix4().makeTranslation(x,y,z).multiply(new T.Matrix4().makeScale(w,h,d)),BODYM=BODY.map(boxM),LEGM=LEG.map(boxM),ARMM=ARM.map(boxM);
-const crowd=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial(),NPCS.length*PER);crowd.castShadow=true;crowd.frustumCulled=false;crowd.visible=false;S.add(crowd);
-NPCS.forEach((n,i)=>SLOTS.forEach((c,j)=>crowd.setColorAt(i*PER+j,n.cols[c])));
+['10.4','10.8','11.2'].forEach((v,i)=>NPCS.unshift({cols:['0b7285','f4f4f0',['c99a72','e0b48e','d9a87e'][i],'111111'],c:'#0b7285',v:+v,r:MAIN,off:0,s:0,ph:i*2,x:0,y:0,stun:0,tag:1}));
+// 資料保留原本的抽色和出發順序；過場由同一組外觀建立，避免中途換臉。
+const crowd=new T.Group();crowd.visible=false;S.add(crowd);
+function raceFigure(n){return figure(...n.cols,n.tag?'pro':'runner',n.look)}
+NPCS.forEach((n,i)=>{
+ n.look=n.tag?2-i:i;
+ n.f=raceFigure(n);crowd.add(n.f.g)
+});
 // 起跑隊形：每排 5 人、排距 1.8 m 排在拱門後（-3 到 -13.8 m），玩家在最後面（-16.5 m）
 function resetNpcs(){NPCS.forEach((n,i)=>{n.s=-3-Math.floor(i/5)*1.8;n.off=(i%5-2)*2.2;n.stun=0})}
-const _R=new T.Matrix4(),_L=new T.Matrix4(),_M=new T.Matrix4(),_q=new T.Quaternion(),_e=new T.Euler(0,0,0,'YXZ'),_p=new T.Vector3(),_one=new T.Vector3(1,1,1),ZERO=new T.Matrix4().makeScale(0,0,0);
-function npcs(dt){tags.visible=crowd.visible=runMode&&!over;if(!runMode)return;
- NPCS.forEach((n,i)=>{let end=n.r.LEN,moving=n.s<end&&!(cut&&!cut.go)&&!(ko&&ko.n===n);if(moving){n.stun=Math.max(0,n.stun-dt);n.s=Math.min(end,n.s+n.v*(n.stun>0?.35:1)*dt);n.ph+=dt*(6+n.v*.75)}
-  let [x,y,ux,uy]=at(n.s,n.r),px=x+uy*n.off,py=y-ux*n.off,k=i*PER;n.x=px;n.y=py;
-  if(Math.hypot(px-X,py-Y)>120||(ko&&ko.n===n)){for(let j=0;j<PER;j++)crowd.setMatrixAt(k+j,ZERO);if(n.labs)n.labs.forEach(m=>m.visible=false);return}
-  _e.set(moving?.15:0,Math.PI-Math.atan2(ux,uy),n.stun>0?.4*Math.sin(n.stun*38):0);_R.compose(_p.set(px,ground(px,py),-py),_q.setFromEuler(_e),_one);
-  for(const m of BODYM)crowd.setMatrixAt(k++,_M.multiplyMatrices(_R,m));if(n.labs)n.labs.forEach((m,j)=>{m.visible=true;m.matrix.multiplyMatrices(_R,TAGM[j])});
-  let sw=moving?.8*Math.sin(n.ph):0;
-  for(const [x0,a] of [[-.1,sw],[.1,-sw]]){_L.makeRotationX(a).setPosition(x0,.92,0).premultiply(_R);for(const m of LEGM)crowd.setMatrixAt(k++,_M.multiplyMatrices(_L,m))}
-  for(const [x0,a] of [[-.28,-sw*.9],[.28,sw*.9]]){_L.makeRotationX(a).setPosition(x0,1.45,0).premultiply(_R);for(const m of ARMM)crowd.setMatrixAt(k++,_M.multiplyMatrices(_L,m))}});
- crowd.instanceMatrix.needsUpdate=true}
+let peopleTime=0;
+function npcs(dt){crowd.visible=runMode&&!over;if(!runMode)return;
+ peopleTime+=dt;
+ for(const f of staffOnRoute){
+  if(!f.g.visible)continue;
+  const d=Math.hypot(f.g.position.x-X,f.g.position.z+Y);
+  personDetail(f,d);if(d<25)personIdle(f,peopleTime)
+ }
+ if(!cut)hostPose(hostF,peopleTime,false);
+ NPCS.forEach(n=>{let end=n.r.LEN,moving=n.s<end&&!(cut&&!cut.go)&&!(ko&&ko.n===n);if(moving){n.stun=Math.max(0,n.stun-dt);n.s=Math.min(end,n.s+n.v*(n.stun>0?.35:1)*dt);n.ph+=dt*(6+n.v*.75)}
+  let [x,y,ux,uy]=at(n.s,n.r),px=x+uy*n.off,py=y-ux*n.off;
+  n.x=px;n.y=py;
+  const f=n.f,dist=Math.hypot(px-X,py-Y);
+  f.g.visible=dist<=120&&!(ko&&ko.n===n);
+  if(!f.g.visible)return;
+  personDetail(f,dist);
+  f.g.position.set(px,ground(px,py),-py);
+  f.g.rotation.y=Math.PI-Math.atan2(ux,uy);
+  swing(f,n.ph,moving?.92:0);
+  if(!moving)personIdle(f,peopleTime);
+  if(n.stun>0){f.chest.rotation.z+=.28*Math.sin(n.stun*38);f.arms[0].rotation.z=-.85;f.arms[1].rotation.z=.85}
+ })
+}
 // 集章站：每個蓋章點的路線右側站一位工作人員，前面一張蓋章桌，面向跑者
+const stampStaff=[];
 const stations=new T.Group();S.add(stations);stations.visible=false;
 for(const [cx,cy] of [CK[0],CK[1]]){let i=0,b=1e9;RP.forEach(([x,y],k)=>{let d=(x-cx)**2+(y-cy)**2;if(d<b){b=d;i=k}});
  let [x,y,ux,uy]=at(CL[i]),put=(o,off)=>{let px=x+uy*off,py=y-ux*off;o.position.set(px,ground(px,py),-py);o.rotation.y=Math.PI-Math.atan2(-uy,ux);stations.add(o)};
- let st=figure('ffd43b','1f2a36','e8bd96','2a1d17');st.g.visible=true;put(st.g,3.4);
+ let st=figure('ffd43b','1f2a36','e8bd96','2a1d17','staff',i%5);stampStaff.push(st);st.g.visible=true;put(st.g,3.4);
  let tb=new T.Mesh(new T.BoxGeometry(1.4,.75,.6),new T.MeshLambertMaterial({color:color('d9262c')}));tb.geometry.translate(0,.375,0);tb.castShadow=true;put(tb,2.5)}
 
 // 拐角指引員：從路線找出轉彎超過 50° 的地方，站在彎外側、面向跑來的人，舉手指向要轉的方向（只在路跑時出現）
@@ -71,7 +83,9 @@ const marshals=[];{const P=[];ROUTE.forEach(([x,y])=>{const q=P[P.length-1];if(!
  for(const c of cand){const [x,y]=P[c.i];if(used.some(([u,v])=>Math.hypot(u-x,v-y)<30))continue;used.push([x,y]);
   let ox=c.a[0]-c.b[0],oy=c.a[1]-c.b[1],ol=Math.hypot(ox,oy)||1;ox/=ol;oy/=ol;
   const spot=[4,3,-4,-3].map(k=>[x+ox*k,y+oy*k]).find(([u,v])=>legal(u,v));if(!spot)continue;
-  const f=figure('c6f432','1f2a36','e0b48e','2a1d17'),left=c.a[0]*c.b[1]-c.a[1]*c.b[0]>0;  // 螢光背心；left＝跑者要左轉
+  const f=figure('c6f432','1f2a36',SKIN[marshals.length%SKIN.length],HAIR[marshals.length%HAIR.length],'marshal',marshals.length%10),left=c.a[0]*c.b[1]-c.a[1]*c.b[0]>0;  // 螢光背心；left＝跑者要左轉
   f.g.position.set(spot[0],ground(spot[0],spot[1]),-spot[1]);f.g.rotation.y=Math.atan2(-c.a[0],c.a[1]);  // 面向跑來的方向
-  f.arms[left?0:1].rotation.z=left?-1.45:1.45;f.arms[left?1:0].rotation.x=-.2;marshals.push(f)}  // 跑者左轉＝指引員的右手
+  f.arms[left?0:1].rotation.set(0,0,left?-1.54:1.54);f.elbows[left?0:1].rotation.x=-.04;f.arms[left?1:0].rotation.x=-.2;marshals.push(f)}  // 跑者左轉＝指引員的右手
  setInterval(()=>{const on=runMode&&!over;marshals.forEach(m=>m.g.visible=on)},150)}
+
+const staffOnRoute=[...guards.map(g=>g.f),...marshals,...stampStaff];

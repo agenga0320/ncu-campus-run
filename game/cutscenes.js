@@ -1,6 +1,7 @@
 // 動畫：開場、頒獎、推體保生被揍
 // 開場動畫：主持人在拱門前的小台子上講話（字幕），鏡頭依台詞切換；主角綁鞋帶時槍響，NPC 先跑出去。可跳過
-const hostF=figure('e64980','1f2a36','e0b48e','111111');hostF.g.visible=true;{let mic=new T.Mesh(new T.BoxGeometry(.07,.22,.07),new T.MeshLambertMaterial({color:color('222222')}));mic.position.set(0,-.62,.1);hostF.arms[1].add(mic)}
+const makeHost=()=>figure('e64980','1f2a36','e0b48e','241a19','host',1);
+const hostF=makeHost();hostF.g.visible=true;
 const podium=new T.Mesh(new T.BoxGeometry(2.4,.5,1.8),new T.MeshLambertMaterial({color:color('1c7ed6')}));podium.geometry.translate(0,.25,0);podium.castShadow=true;
 const PT=(sv,off,h)=>{let [x,y,ux,uy]=at(sv),px=x+uy*off,py=y-ux*off;return new T.Vector3(px,ground(px,py)+h,-py)};
 {let p=PT(3,7,0),q=PT(-8,0,0);podium.position.copy(p);podium.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);hostF.g.position.copy(p).y+=.5;hostF.g.rotation.y=podium.rotation.y;stations.add(podium,hostF.g)}
@@ -32,8 +33,8 @@ function cutTick(dt){let c=cut.list[cut.i],dur=c.dur||1.4+c.t.length*.2;cut.el+=
  if(c.t&&!c.bang){if(!cut.full&&cut.el/.035>=c.t.length)cut.full=true;$('line').textContent=cut.full?c.t:c.t.slice(0,cut.el/.035|0)}  // 台詞逐字出現，和警衛對話框一樣：點畫面先顯示整句，再點換下一句
  else if(cut.el>=dur)return cutNext()
  c=cut.list[cut.i];let p=Math.min(1,cut.el/(c.dur||1.4+(c.t||'').length*.2)),[cp,lk]=c.cam(p);C.position.copy(cp);C.lookAt(lk);
- let talk=!c.me&&!c.bang;hostF.arms[1].rotation.x=talk?-1.25:-.2;hostF.arms[0].rotation.x=talk?-.5-.35*Math.sin(cut.el*5):0;hostF.legs.forEach(l=>l.rotation.x=0);
- if(c.tie){runner.position.y-=.5;me.legs[0].rotation.x=-1.5;me.legs[1].rotation.x=.6;me.arms.forEach(a=>a.rotation.x=-1.1);runner.rotation.x=.35}
+ hostPose(hostF,cut.el,!c.me&&!c.bang);
+ if(c.tie)tieShoes(me,cut.el);
  if(c.ov&&c.ov.includes('cutmap'))drawCutMap(p);if(c.pose)c.pose(cut.el)}
 function drawCutMap(p){let cv=$('cutmap');if(!cv)return;let g=cv.getContext('2d'),xs=ROUTE.map(q=>q[0]),ys=ROUTE.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),k=Math.min(280/(x1-x0),220/(y1-y0)),
  mx=x=>20+(x-x0)*k+(280-(x1-x0)*k)/2,my=y=>20+(y1-y)*k+(220-(y1-y0)*k)/2;
@@ -55,16 +56,19 @@ function awardStart(rank){let {cx,cy,fx,fy,sx,sy}=AWD,  // 頒獎台（往跑道
  const put=(f,a,b,h=0,face=rot)=>{f.g.visible=true;f.g.position.copy(Q(a,b,h));f.g.rotation.set(0,face,0);g.add(f.g);return f};
  // 其他兩個名次：先到終點的 NPC
  let ahead=NPCS.filter(n=>n.s>=n.r.LEN&&!n.tag).slice(0,3),others=rank<=3?[1,2,3].filter(r=>r!==rank):[];
- others.forEach((r,i)=>{let n=ahead[i];put(figure(n?n.c.slice(1):'e8e8e8','1f2a36','e0b48e','111111'),0,spot[r][0],spot[r][1])});
+ others.forEach((r,i)=>{let n=ahead[i];put(n?raceFigure(n):raceFigure(NPCS[3+i]),0,spot[r][0],spot[r][1])});
  const top=rank<=3;let [pb,ph]=top?spot[rank]:[-.6,0],pa=top?0:4.5,pp=Q(pa,pb,0);X=pp.x;Y=-pp.z;face=top?rot:rot+Math.PI;  // 沒進前三：體保生站上頒獎台，主角在台下
- const host=put(figure('e64980','1f2a36','e0b48e','111111'),2.2,-4.2,0,rot-.6),vice=put(figure('495057','2b2b2b','e8bd96','9aa0a6'),1.6,-2.8,0,rot-.3);vice.g.visible=false;
- const pros=[0,1,2].map(i=>{let f=top?put(figure('0b7285','f4f4f0',['c99a72','e0b48e','d9a87e'][i],'111111'),1.2+i*.9,4.2+i*.5,0,rot+.9):put(figure('0b7285','f4f4f0',['c99a72','e0b48e','d9a87e'][i],'111111'),0,spot[i+1][0],spot[i+1][1],rot);TAGM.forEach(m=>{let t=new T.Mesh(tagGeo,tagMat);t.applyMatrix4(m);f.g.add(t)});return f});
- const talk=(f,el)=>{f.arms[1].rotation.x=-.4-.5*Math.abs(Math.sin(el*4));f.arms[0].rotation.x=-.2*Math.sin(el*5)},rest=f=>f.arms.forEach(a=>a.rotation.x=0);
+ const host=put(makeHost(),2.2,-4.2,0,rot-.6),vice=put(figure('495057','2b2b2b','e8bd96','9aa0a6','vice',4),1.6,-2.8,0,rot-.3);vice.g.visible=false;
+ const pros=[0,1,2].map(i=>{
+  const f=raceFigure(NPCS[2-i]);
+  return top?put(f,1.2+i*.9,4.2+i*.5,0,rot-.8):put(f,0,spot[i+1][0],spot[i+1][1],rot)
+ });
+ const talk=(f,el)=>{f.arms[1].rotation.x=-.4-.5*Math.abs(Math.sin(el*4));f.arms[0].rotation.x=-.2*Math.sin(el*5)},rest=f=>swing(f,0,0);
  const head=(a,b,h)=>Q(a,b,h),meH=()=>Q(pa,pb,ph+1.6);
- const pose=(who)=>el=>{[host,vice,...pros].forEach(rest);runner.position.y+=ph;
-  if(who==='host'){talk(host,el);host.arms[1].rotation.x=-1.25}if(who==='vice')talk(vice,el);
+ const pose=(who)=>el=>{[host,vice,...pros].forEach(rest);runner.position.y=G0+ph;
+  hostPose(host,el,who==='host');if(who==='vice')talk(vice,el);
   if(who==='pros')pros.forEach((f,i)=>{f.arms[0].rotation.x=-1.6-.3*Math.sin(el*6+i);f.arms[1].rotation.x=-1.6-.3*Math.sin(el*6+i+1)});
-  if(who==='prosSad')pros.forEach(f=>{f.g.rotation.x=.25;f.arms.forEach(a=>a.rotation.x=.2)});else pros.forEach(f=>f.g.rotation.x=0);
+  if(who==='prosSad')pros.forEach(f=>{f.chest.rotation.x=.25;f.head.rotation.x=.14;f.arms.forEach(a=>a.rotation.x=.2)});else pros.forEach(f=>f.g.rotation.x=0);
   if(who==='me'){me.arms[0].rotation.x=-2.6;me.arms[1].rotation.x=-.3}if(who==='meWorry'){me.arms.forEach(a=>a.rotation.x=-.9)}
   vice.g.visible=who==='vice'||vice.shown;if(who==='vice')vice.shown=true};
  const wide=p=>[Q(15-3*p,0,4.5),Q(0,0,1.8)],onPros=top?p=>[Q(6,8+p,2.3),Q(1.5,5,1.4)]:p=>[Q(6.5-.5*p,1.5,2.6),Q(0,0,2)],onMe=top?p=>[Q(3.4-.4*p,pb+.6,ph+2.1),meH()]:p=>[Q(pa+2.6-.3*p,pb-1.6,2),meH()],onHost=p=>[Q(5.5,-6.5,2.1),Q(2.2,-4.2,1.6)],onVice=p=>[Q(5.6-.6*p,-4.6,2),Q(1.6,-2.8,1.6)];
@@ -87,20 +91,21 @@ function awardStart(rank){let {cx,cy,fx,fy,sx,sy}=AWD,  // 頒獎台（往跑道
   {who:'體保生三人',t:'可惡⋯⋯',cam:onPros,pose:pose('prosSad')},
   {who:'我',t:'如果被人懷疑⋯⋯我該怎麼辦呢？',me:1,cam:onMe,pose:pose('meWorry')}];
  L.forEach(c=>c.me=1);  // 不套用開場主持人的手勢
- cutStart(L,()=>{S.remove(award);award=null;out:for(let r=1;r<20;r+=.5)for(let k=0;k<24;k++){let a=X+r*Math.cos(k*.262),b=Y+r*Math.sin(k*.262);if(legal(a,b)){X=a;Y=b;break out}}  /* 站在頒獎台上會卡住，移到旁邊空地 */toast($('donet').innerText.replace(/\n/g,'　'))})}  // 頒獎完不結束遊戲，可以繼續自由走動
+ cutStart(L,()=>{releasePeople(award);award=null;out:for(let r=1;r<20;r+=.5)for(let k=0;k<24;k++){let a=X+r*Math.cos(k*.262),b=Y+r*Math.sin(k*.262);if(legal(a,b)){X=a;Y=b;break out}}  /* 站在頒獎台上會卡住，移到旁邊空地 */toast($('donet').innerText.replace(/\n/g,'　'))})}  // 頒獎完不結束遊戲，可以繼續自由走動
 // 推了體保生：他停下來轉身罵人 → 一拳揍過來（碰！）→ 主角倒地休息 15 秒 → 爬起來繼續跑
 let ko=null;
-function koStart(n){if(ko)return;let f=figure('0b7285','f4f4f0','d9a87e','111111');f.g.visible=true;TAGM.forEach(m=>{let t=new T.Mesh(tagGeo,tagMat);t.applyMatrix4(m);f.g.add(t)});
+function koStart(n){if(ko)return;n.f.g.visible=false;let f=raceFigure(n);f.g.visible=true;
  ko={n,f,t:0,hit:false};hype=0;keys={};padFwd=false;$('fwdbtn').classList.remove('on');if(document.pointerLockElement)document.exitPointerLock();
  document.body.classList.add('cut','ko');$('cutov').innerHTML='';$('sub').style.display='';$('who').textContent='體保生';{let s='體保生你也敢推啊！',n=0;$('line').textContent='';let t=setInterval(()=>{$('line').textContent=s.slice(0,++n);if(n>=s.length)clearInterval(t)},35)}}
 function koTick(dt){let k=ko,t=(k.t+=dt),n=k.n,f=k.f,g=ground(n.x,n.y),dx=X-n.x,dy=Y-n.y,a=Math.PI-Math.atan2(dx,dy);
  f.g.position.set(n.x,g,-n.y);f.g.rotation.set(0,a,0);f.legs.forEach(l=>l.rotation.x=0);
- let arm=t<2.4?0:t<2.8?.9*(t-2.4)/.4:t<3.05?.9-2.6*(t-2.8)/.25:t<3.6?-1.7:-1.7+(t-3.6)*2;f.arms[1].rotation.x=Math.max(-1.7,Math.min(.9,arm));f.arms[0].rotation.x=t<2.4?-.3*Math.sin(t*9):0;
+ let arm=t<2.4?0:t<2.8?.9*(t-2.4)/.4:t<3.05?.9-2.6*(t-2.8)/.25:t<3.6?-1.7:-1.7+(t-3.6)*2;f.arms[1].rotation.x=t>3.6?Math.min(.088,arm):Math.max(-1.7,Math.min(.9,arm));f.arms[0].rotation.x=t<2.4?-.3*Math.sin(t*9):0;
+ f.elbows[1].rotation.x=-.15-1.16*Math.max(0,1-Math.abs(t-2.72)/.33);
  if(t>=2.4&&!k.sub){k.sub=1;$('sub').style.display='none'}
  if(t>=3.05&&!k.hit){k.hit=true;document.body.classList.add('banging');bangSound();setTimeout(()=>document.body.classList.remove('banging'),900)}
- let fall=Math.max(0,Math.min(1,(t-3.1)/.6));runner.rotation.set(-1.45*fall,Math.PI-Math.atan2(-dx,-dy),0,'YXZ');runner.position.set(X,ground(X,Y)+.25*fall,-Y);swing(me,0,0);
+ let fall=Math.max(0,Math.min(1,(t-3.1)/.6));runner.rotation.set(-1.56*fall,Math.PI-Math.atan2(-dx,-dy),0,'YXZ');runner.position.set(X,ground(X,Y)+.125*fall,-Y);swing(me,0,0);me.shadow.visible=fall<.05;
  let mx=(X+n.x)/2,my=(Y+n.y)/2,d=Math.hypot(dx,dy)||1,px=-dy/d,py=dx/d,shake=t>3.05&&t<3.5?(Math.random()-.5)*.25:0;
  C.position.set(mx+px*5.5+shake,ground(mx,my)+2.1+shake,-(my+py*5.5));C.lookAt(mx,ground(mx,my)+1+.4*(1-fall),-my);
  if(t>=3.6){document.body.classList.add('resting');let r=Math.ceil(18.6-t);$('sub').style.display='';$('who').textContent='';$('line').textContent=`被體保生打了一拳⋯⋯休息中 ${r} 秒`}  // 倒地休息 15 秒後爬起來繼續跑，不結束遊戲
- if(t>=18.6){S.remove(f.g);ko=null;document.body.classList.remove('cut','ko','banging','kodone','resting');toast('休息完了，繼續跑！')}}
+ if(t>=18.6){releasePeople(f.g);ko=null;document.body.classList.remove('cut','ko','banging','kodone','resting');toast('休息完了，繼續跑！')}}
 $('kob').onclick=()=>menu(true);

@@ -25,7 +25,7 @@
 |---|---|
 | `style.css` | 所有樣式 |
 | `core.js` | 場景、校園模型、地形高度、館舍招牌、碰撞判定、共用狀態 |
-| `figure.js` | 方塊人（主角、NPC、主持人共用） |
+| `figure.js` | 角色網格、服裝、骨架與動作（玩家、NPC、工作人員及過場共用） |
 | `storage.js` | 倉庫：紀念衫、悠遊卡 |
 | `route.js` | 路跑路線（由 `pipeline/patches/02_runroute.py` 產生，別手改） |
 | `race.js` | 拱門、印章、開跑、小地圖、NPC 跑者、集章站 |

@@ -12,11 +12,11 @@ let nr=over?Math.max(1,ovDist()/12):.08;if(C.near!==nr){C.near=nr;C.updateProjec
 if(over)OC.update();
 else if(runMode){let g=ground(X,Y);if(len){let a=Math.PI-(yaw+Math.atan2(s,f)),d=Math.atan2(Math.sin(a-face),Math.cos(a-face));face+=d*Math.min(1,dt*12)}
  ph+=dt*(len?(running?12:8.5):0)*(hype>0?1.5:1);
- if(riding){for(let i=0;i<2;i++){me.legs[i].rotation.x=-1.1+.4*Math.sin(ph+i*Math.PI);me.arms[i].rotation.x=-1.05}runner.rotation.set(0,face,0,'YXZ');runner.position.set(X,g+.42,-Y)}else{  // 騎車：坐在車上踩踏板
- swing(me,ph,len?(running?.95:.45):0);
- runner.rotation.set(running?.18:0,face,0,'YXZ');runner.position.set(X,g+(running?.06*Math.abs(Math.sin(ph)):len?.02*Math.abs(Math.sin(ph)):0),-Y)}
+ runner.rotation.set(0,face,0,'YXZ');runner.position.set(X,g,-Y);
+ myBike.visible=riding&&!cut&&!ko;
+ if(myBike.visible)pedal(me,ph);else swing(me,ph,len?(running?.95:.45):0);
  let e=Math.max(.06,Math.min(1.2,.32-pitch*.8)),D=riding?4.8:3.2,cx=X-Math.sin(yaw)*D*Math.cos(e),cy=Y-Math.cos(yaw)*D*Math.cos(e);
- C.position.set(cx,Math.max(g+(riding?2.4:1.5)+D*Math.sin(e),ground(cx,cy)+.5),-cy);C.lookAt(X,g+(riding?2.9:2.1),-Y);guide();checkpoints();radar()}
+ C.position.set(cx,Math.max(g+(riding?2.02:1.5)+D*Math.sin(e),ground(cx,cy)+.5),-cy);C.lookAt(X,g+(riding?1.95:1.86),-Y);guide();checkpoints();radar()}
 else{C.position.set(X,ground(X,Y)+1.68+(len?.025*Math.sin(steps):0),-Y);C.rotation.set(pitch,-yaw,0,'YXZ')}
 if(Math.hypot(X-lastX,Y-lastY)>10){sun.position.set(X+75,135,-Y+55);sun.target.position.set(X,ground(X,Y),-Y);sun.target.updateMatrixWorld();lastX=X;lastY=Y}
 ctx.drawImage(base,0,0);
