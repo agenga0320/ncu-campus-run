@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>中央大學校園路跑</title>
-<link rel="stylesheet" href="../game/style.css?v=20261220224802">
+<link rel="stylesheet" href="../game/style.css?v=20261222013044">
 <div id="menu"><h1>中央大學校園路跑</h1><p>NCU RUN</p><button id="cont" disabled>繼續路跑</button><button id="run">開始路跑</button><button id="wardbtn">倉庫</button><button id="view">查看地圖</button></div>
 <div id="load">正在載入校園…</div>
 <header><b>中大漫遊</b>　<small>NCU WALK</small><select id="place" aria-label="前往館舍"></select></header>
@@ -8,10 +8,10 @@
 <div id="ovlab"></div><nav><button id="look">自由視角</button><button id="sky">鳥瞰</button><div id="zoom"><button id="zin" aria-label="放大">＋</button><button id="zout" aria-label="縮小">－</button></div><button id="grove">隱藏樹木</button><button id="back">回首頁</button></nav>
 <div id="pad"><button id="fwdbtn" aria-pressed="false">前進</button><button id="runbtn" class="on" aria-pressed="true">跑</button></div>
 <footer>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors · ODbL</a>　地形：AWS Terrain Tiles　樓層依校園導覽圖目測・外觀示意</footer>
-<script src="../data/three.js?v=20261220224802"></script><script src="../data/gltf-loader.js?v=20261220224802"></script><script src="../data/orbit.js?v=20261220224802"></script>
+<script src="../data/three.js?v=20261222013044"></script><script src="../data/gltf-loader.js?v=20261222013044"></script><script src="../data/orbit.js?v=20261222013044"></script>
 <script>
 // 遊戲由 game/ 底下的 js 依序接成一段程式執行（接在一起才保有原本單一 script 的變數與函式提升行為），校園資料另外載入
-(async()=>{const V='20261220224802',FILES=["core.js", "figure.js", "storage.js", "youbike.js", "route.js", "race.js", "cutscenes.js", "rules.js", "view.js", "loop.js", "menu.js"];
+(async()=>{const V='20261222013044',FILES=["core.js", "figure.js", "storage.js", "youbike.js", "route.js", "race.js", "cutscenes.js", "rules.js", "view.js", "loop.js", "menu.js"];
  const get=(u,what)=>fetch(u+'?v='+V).then(r=>{if(!r.ok)throw Error(what+' '+r.status);return r});
  const terrainPack=THREE.GLTFLoader?new Promise(resolve=>new THREE.GLTFLoader().load('../data/grounds.glb?v='+V,resolve,undefined,err=>{console.warn('使用原有地表',err);resolve(null)})):Promise.resolve(null);
  const [site,data,models,...code]=await Promise.all([terrainPack,get('../data/walk114.json','校園資料').then(r=>r.json()),get('../data/models.json','模型清單').then(r=>r.json()),...FILES.map(f=>fetch('../game/'+f+'?v='+V).then(r=>{if(!r.ok)throw Error(f+' '+r.status);return r.text()}))]);
