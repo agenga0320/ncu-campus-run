@@ -151,7 +151,7 @@ function indexFloorTriangle(a,b,c,bins=floorBins){
 }
 function indexWalkingSurfaces(){
  // Treads and the sloping landing share vertices with the 3MF model.
- for(const [a,b,c,d] of [...(D.dorm9B1?.walk||[]),...(D.youYiDeck?.walk||[]),...(D.auditoriumDeck?.walk||[]),...(D.yirenDeck?.walk||[]),...(D.dorm5Steps?.walk||[]),...(D.intlSteps?.walk||[]),...(D.administrationDeck?.walk||[]),...(D.libraryDeck?.walk||[]),...(D.litDeck?.walk||[]),...(D.generalDeck?.walk||[])]){
+ for(const [a,b,c,d] of [...(D.dorm9B1?.walk||[]),...(D.youYiDeck?.walk||[]),...(D.auditoriumDeck?.walk||[]),...(D.yirenDeck?.walk||[]),...(D.dorm5Steps?.walk||[]),...(D.intlSteps?.walk||[]),...(D.administrationDeck?.walk||[]),...(D.libraryDeck?.walk||[]),...(D.litDeck?.walk||[]),...(D.generalDeck?.walk||[]),...(D.mechDeck?.walk||[]),...(D.zhixiDeck?.walk||[]),...(D.landmarkDeck?.walk||[])]){
   indexFloorTriangle(a,b,c);indexFloorTriangle(a,c,d);
  }
  if(window.campusSurfaces)for(const obj of window.campusSurfaces.children){

@@ -7,7 +7,7 @@ from pathlib import Path
 
 DATA = Path('data/walk114.json')
 HERE = Path(__file__).parent
-scripts = sorted(p for p in HERE.glob('[0-9][0-9]_*.py'))
+scripts = sorted(HERE.glob('[0-9]*_*.py'), key=lambda p: (int(p.stem.split('_')[0]), p.name))
 
 def load(): return json.loads(DATA.read_text(encoding='utf8'))
 def save(d):
